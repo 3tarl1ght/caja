@@ -2,7 +2,7 @@
   <img src="platforms/windows/Assets/Marks/Caja.png" width="88" alt="Caja">
   <h1>Caja</h1>
   <p>把待办排进今天的专注计划，让每天完成的事自然汇成周报。</p>
-  <p><a href="https://github.com/3tarl1ght/caja/releases/latest">下载 Windows 版</a> · <a href="docs/guide.md">使用指南</a> · <a href="https://github.com/3tarl1ght/caja/issues">反馈问题</a></p>
+  <p><a href="https://github.com/3tarl1ght/caja/releases/latest">下载 Windows 版</a> · <a href="#界面预览">界面预览</a> · <a href="docs/guide.md">使用指南</a> · <a href="https://github.com/3tarl1ght/caja/issues">反馈问题</a></p>
 </div>
 
 ![Caja 工作台，展示专注趋势、时间安排、待办事项和近期动态](docs/workbench.png)
@@ -19,13 +19,56 @@
 
 0.2.5 暂未进行 Windows 代码签名，系统可能显示未知发布者。请从本项目的 Releases 下载。更新前请备份资料并从系统托盘退出已运行的 Caja。安装版和便携版共用当前用户的资料目录，卸载时保留本机资料。
 
-## 一天的工作怎么安排
+## 界面预览
 
-- **收集待办**　先记下任务，不必填日期。按分类筛选，给重要的事加星。
-- **分配时间**　把任务拖进专注计划，按比例或分钟分配。可以一次专注，也可以分时段安排整天。短休计入总时长，午餐等跳过时段可单独设置。
-- **放在桌面**　让待办和番茄钟各自悬浮或贴在桌面上，可以创建多个实例、调整大小、靠边半隐藏。
-- **保留有用的内容**　长期使用的文字放入收藏，临时文字或图片放入中转区，按设置到期清理。
-- **回顾工作**　日报汇入当天完成的事项和专注记录，也能手写补充。可选用自己的模型，从每日记录生成周报，再将归档周报整理为月报、月报整理为年终总结。
+### 把待办和番茄钟放到桌面上
+
+小号番茄钟只显示倒计时，中号还会显示正在做的事。待办组件可以单独列出重要事项。每个组件都能独立拖动、贴在桌面或靠边半隐藏。
+
+[![深色渐变演示背景上的四个组件，包括待办清单、重要事项、小号倒计时和带任务名称的中号番茄钟](docs/previews/widgets.png)](docs/previews/widgets.png)
+
+<details>
+<summary>对比浅色和深色背景下的组件</summary>
+
+| 浅色背景 · 统一黑字 | 深色背景 · 统一白字 |
+| --- | --- |
+| [![浅色背景上的待办和番茄钟](docs/previews/widgets-light.png)](docs/previews/widgets-light.png) | [![深色背景上的待办和番茄钟](docs/previews/widgets-dark.png)](docs/previews/widgets-dark.png) |
+
+</details>
+
+### 从待办到专注计划
+
+记下任务时不用填日期。把两项待办拖进一段 120 分钟的计划，扣除 10 分钟短休，剩下的 110 分钟按 60% 和 40% 分配，分别是 66 分钟和 44 分钟。
+
+| 待办事项 | 专注计划 |
+| --- | --- |
+| [![按分类筛选待办，用星标标出重要事项](docs/previews/tasks.png)](docs/previews/tasks.png) | [![用滑杆给两项任务分配 66 和 44 分钟](docs/previews/focus.png)](docs/previews/focus.png) |
+| **安排时间** | **桌面组件库** |
+| [![设置每次专注 30 分钟、休息 5 分钟，跳过中午 12 点到 1 点](docs/previews/schedule.png)](docs/previews/schedule.png) | [![添加待办和番茄钟实例，设置字色和玻璃效果](docs/previews/widget-library.png)](docs/previews/widget-library.png) |
+
+### 从每日记录到周报
+
+日报会汇入当天完成的事项和专注时长，你可以补上进展和明天的安排。周末勾选要汇总的日期，手写周报或用自己配置的模型整理草稿。归档后还能按月、按年继续汇总。
+
+| 日报与当天工作 | 周报来源与历史版本 |
+| --- | --- |
+| [![日报编辑器、两件已完成的任务和归档记录](docs/previews/daily.png)](docs/previews/daily.png) | [![选择四天的记录整理周报，查看已归档的历史版本](docs/previews/weekly.png)](docs/previews/weekly.png) |
+
+### 留下常用文字，暂存临时资料
+
+把常用模板、读书笔记按分类收藏。临时文字和图片可以设置清除时间，想长期保留的文字也能直接转为收藏。
+
+| 文本收藏 | 临时中转 |
+| --- | --- |
+| [![浏览收藏的阅读笔记、评审清单和复盘模板](docs/previews/favorites.png)](docs/previews/favorites.png) | [![查看临时文字、图片缩略图和自动清除时间](docs/previews/transfer.png)](docs/previews/transfer.png) |
+
+### 深色模式
+
+| 工作台 · 最近七天的完成情况 | 专注计划 · 任务与时间分配 |
+| --- | --- |
+| [![深色工作台的完成事项柱状图与专注计划环形图](docs/previews/activity.png)](docs/previews/activity.png) | [![深色模式下的专注时间轴与分配滑杆](docs/previews/focus-dark.png)](docs/previews/focus-dark.png) |
+
+以上为 Windows 版演示数据，点击图片可看大图。桌面组件采用渐变背景展示。
 
 ## 数据与隐私
 
