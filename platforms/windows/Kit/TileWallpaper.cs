@@ -100,7 +100,7 @@ internal sealed class TileWallpaper(int imageWidth, int imageHeight, byte[] pixe
         // 0.55 channel spread correspond to the approved widget material.
         double strength = Math.Clamp(style.Refraction * .01, 0, 1.8);
         double spread = Math.Clamp(style.Dispersion * .0055, 0, 1);
-        double shine = Math.Clamp(style.Shine * .0085, 0, 1.7);
+        double shine = Math.Clamp(style.Shine * .01, 0, 1.8);
         double radius = (height < 100 ? 17 : 25) * scale;
         double zoom = 1 - 1 / (1 + .055 * strength);
         double shade = white ? Math.Clamp(.09 + (average - 93) * .0029, .09, .56)
@@ -112,14 +112,26 @@ internal sealed class TileWallpaper(int imageWidth, int imageHeight, byte[] pixe
                 double dx = px - Math.Clamp(px, radius, w - radius);
                 double dy = py - Math.Clamp(py, radius, h - radius);
                 double distance = Math.Sqrt(dx * dx + dy * dy);
-                double bezel = Math.Clamp(1 - (radius - distance) / (11 * scale), 0, 1);
+                double depth = (radius - distance) / scale;
+                double bezel = Math.Clamp(1 - depth / 11, 0, 1);
                 double nx = distance > 0 ? dx / distance : 0, ny = distance > 0 ? dy / distance : 0;
                 double bend = 16 * scale * strength * bezel * bezel;
-                // A broad, low-energy reflection on curved glass. Both flat axes
-                // vanish, avoiding a bright rectangular line around the sticker.
-                double curvature = 2 * Math.Abs(nx * ny);
-                double lobe = Math.Pow(Math.Abs(nx * .63 + ny * .777), 7);
-                double light = curvature * curvature * lobe * shine * bezel * (ny < 0 ? 14 : 6);
+                // Grazing reflections follow the surface normal. The key light
+                // falls off along each side, with a softer return at the far corner.
+                double light = 0, shadow = 0;
+                if (bezel > 0 && shine > 0)
+                {
+                    double facing = -(.56 * nx + .83 * ny);
+                    double travel = .5 * (px / w + py / h);
+                    double key = Math.Max(0, facing) * (1 - travel);
+                    double bounce = Math.Max(0, -facing) * travel;
+                    double glint = Math.Pow(Math.Abs(facing), 10);
+                    double lip = Math.Exp(-depth * depth * 1.35);
+                    light = shine * ((.40 * key + .22 * bounce + .19 * glint) * lip
+                        + (.07 * key + .04 * bounce) * bezel * bezel);
+                    double inside = (depth - 2.4) / 2.1;
+                    shadow = shine * (.035 + .10 * bounce + .04 * key) * Math.Exp(-inside * inside);
+                }
                 int p = 4 * (w * y + x);
                 for (int c = 0; c < 3; c++)
                 {
@@ -130,7 +142,8 @@ internal sealed class TileWallpaper(int imageWidth, int imageHeight, byte[] pixe
                     double sy = y - (py - h * .5) * lens - ny * offset;
                     double color = Sample(soft, w, h, sx, sy, c);
                     if (bezel > 0) color += (Sample(sharp, w, h, sx, sy, c) - color) * bezel;
-                    output[p + c] = (byte)Math.Clamp(color * (1 - shade) + (white ? 0 : 255 * shade) + light, 0, 255);
+                    double body = (color * (1 - shade) + (white ? 0 : 255 * shade)) * (1 - shadow);
+                    output[p + c] = (byte)Math.Clamp(body + (255 - body) * light, 0, 255);
                 }
                 output[p + 3] = 255;
             }

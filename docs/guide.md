@@ -25,15 +25,15 @@
 
 从侧栏底部打开「桌面组件」。点加号可再放一个同类组件。右键组件切换大小、调整层级或启用靠边半隐藏。
 
-| 组件库 | 小号与中号的组合 |
-| --- | --- |
-| [![组件库中的添加按钮和字色选项](previews/widget-library.png)](previews/widget-library.png) | [![待办清单、重要事项和两种尺寸的番茄钟](previews/widgets.png)](previews/widgets.png) |
+[![组件库中的添加按钮和字色选项](previews/widget-library.png)](previews/widget-library.png)
 
-浅色壁纸可选「统一黑字」，深色壁纸可选「统一白字」。也可以让组件自动选择字色。
+深色壁纸可选「统一白字」。想看清壁纸在玻璃边缘的折射，可以选一张轮廓分明的本地静态壁纸，打开桌面贴纸，调低「模糊」。下图采用折射 84%、色散 75%、高光 116%、模糊 24%。
 
-| 统一黑字 | 统一白字 |
-| --- | --- |
-| [![浅色背景上的黑字组件](previews/widgets-light.png)](previews/widgets-light.png) | [![深色背景上的白字组件](previews/widgets-dark.png)](previews/widgets-dark.png) |
+[![深色壁纸上的白字待办和番茄钟](previews/widgets.png)](previews/widgets.png)
+
+浅色壁纸可选「统一黑字」，也可以让组件自动选择字色。
+
+[![浅色壁纸上的黑字待办和番茄钟](previews/widgets-light.png)](previews/widgets-light.png)
 
 拖动组件的空白区域即可移动。多个番茄钟共用同一计时器。已分配的待办在中号组件显示首个计划时刻。启用组件或运行计时后关闭主窗口会收进托盘，点击图标或再次运行 Caja.exe 可返回，右键可退出。
 
