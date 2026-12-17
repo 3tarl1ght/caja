@@ -1,0 +1,28 @@
+# Build outputs, SDK and editor state
+bin/
+obj/
+target/
+artifacts/
+.vs/
+.idea/
+*.user
+*.suo
+*.pdb
+*.exe
+*.dll
+*.zip
+*.log
+
+# Local data and credentials must stay outside source exports.
+*.db
+*.db-*
+*.sqlite*
+*.key
+*.pfx
+*.p12
+*.pem
+*.jks
+*.keystore
+.env
+.env.*
+secrets.json
