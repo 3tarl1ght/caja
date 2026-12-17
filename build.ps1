@@ -64,7 +64,8 @@ try {
 
     $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
     $env:DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE = 'true'
-    $dotnet = (Get-Command dotnet.exe -CommandType Application -ErrorAction Stop).Source
+    $dotnet = Get-Command dotnet.exe -CommandType Application -ErrorAction Stop |
+        Select-Object -First 1 -ExpandProperty Source
     $version = Invoke-CajaDotNet --version
     if ($version -notmatch '^10\.0\.') { throw "A .NET 10 SDK is required, got $version." }
     $restore = @('--locked-mode')
