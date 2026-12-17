@@ -106,14 +106,24 @@ internal sealed partial class MainWindow : Window
         Activate();
         tray?.Remove();
     }
-    public void Start()
+    void ExitApplication()
+    {
+        if (closed || exiting) return;
+        // FocusTimer persists the current phase and its start time on every
+        // transition. The normal Closed handler flushes drafts and disposes the host.
+        exiting = true;
+        Close();
+    }
+    public void Start(EventWaitHandle exitRequest)
     {
         tray = new(this, () => DispatcherQueue.TryEnqueue(Reveal),
             () => DispatcherQueue.TryEnqueue(() => { Reveal(); widgets?.ShowManager(); }),
-            () => DispatcherQueue.TryEnqueue(() => { exiting = true; Close(); }));
+            () => DispatcherQueue.TryEnqueue(ExitApplication));
         widgets = new WidgetKit(app, this);
         tick.Tick += (_, _) =>
         {
+            if (closed || exiting) return;
+            if (exitRequest.WaitOne(0)) { ExitApplication(); return; }
             app.Timer.Tick();
             if (DateTime.Now >= hide) notice.Visibility = Visibility.Collapsed;
             if (File.Exists(Path.Combine(app.Folder, "activate"))) { File.Delete(Path.Combine(app.Folder, "activate")); Reveal(); }

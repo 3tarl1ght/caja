@@ -13,11 +13,13 @@
 
 | 下载 | 使用方式 |
 | --- | --- |
-| [安装程序](https://github.com/3tarl1ght/caja/releases/download/v0.2.5/Caja-0.2.5-Setup-x64.exe) | 推荐。安装到当前用户目录，可创建桌面快捷方式 |
-| [便携版](https://github.com/3tarl1ght/caja/releases/download/v0.2.5/Caja-0.2.5-windows-x64.zip) | 完整解压后运行 `Caja.exe`，请保留同目录的其他文件 |
-| [校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.2.5/SHA256SUMS.txt) | 在 PowerShell 中运行 `Get-FileHash .\Caja-0.2.5-Setup-x64.exe -Algorithm SHA256`，对照同名文件的校验值 |
+| [安装程序](https://github.com/3tarl1ght/caja/releases/download/v0.2.6/Caja-0.2.6-Setup-x64.exe) | 推荐。安装到当前用户目录，可创建桌面快捷方式 |
+| [便携版](https://github.com/3tarl1ght/caja/releases/download/v0.2.6/Caja-0.2.6-windows-x64.zip) | 完整解压后运行 `Caja.exe`，请保留同目录的其他文件 |
+| [校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.2.6/SHA256SUMS.txt) | 在 PowerShell 中运行 `Get-FileHash .\Caja-0.2.6-Setup-x64.exe -Algorithm SHA256`，对照同名文件的校验值 |
 
-0.2.5 暂未进行 Windows 代码签名，系统可能显示未知发布者。请从本项目的 Releases 下载。更新前请备份资料并从系统托盘退出已运行的 Caja。安装版和便携版共用当前用户的资料目录，卸载时保留本机资料。
+0.2.6 暂未进行 Windows 代码签名，系统可能显示未知发布者。请从本项目的 Releases 下载。
+
+**从旧版升级**　先保存还在编辑的内容，建议在设置中备份资料。直接运行 0.2.6 安装程序即可，无需在托盘中找 Caja。确认安装或卸载后，程序会请求当前安装目录中的 Caja 退出，等待 5 秒仍未退出时会强制关闭。其他目录的便携版不受影响。安装版和便携版共用当前用户的资料目录，卸载时保留本机资料。
 
 ## 界面预览
 
@@ -95,7 +97,7 @@ $exe = '../artifacts/windows-x64/Caja.exe'
 ./tests/Controls-Windows.ps1 -Exe $exe
 ```
 
-[排程核心](https://github.com/3tarl1ght/caja/tree/v0.2.5/core) 使用 Rust 和 C ABI，`src` 包含计时、归档、存储与备份逻辑，`platforms/windows` 包含 WinUI 3 客户端和桌面组件。
+[排程核心](https://github.com/3tarl1ght/caja/tree/v0.2.6/core) 使用 Rust 和 C ABI，`src` 包含计时、归档、存储与备份逻辑，`platforms/windows` 包含 WinUI 3 客户端和桌面组件。
 
 ## 使用范围
 

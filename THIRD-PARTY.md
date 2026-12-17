@@ -17,11 +17,11 @@
 | Microsoft.Windows.SDK.BuildTools.MSIX | 1.7.20250829.1 | [NuGet](https://www.nuget.org/packages/Microsoft.Windows.SDK.BuildTools.MSIX/1.7.20250829.1) · 包内 sdk_license.txt 和 NOTICE.txt |
 | Microsoft.Web.WebView2 | 1.0.3179.45 | [NuGet](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3179.45) · 包内 LICENSE.txt 和 NOTICE.txt |
 
-Microsoft 软件包版权归 Microsoft Corporation 及相应贡献者所有。Windows App SDK 的分包包括 AI、Base、DWrite、Foundation、InteractiveExperiences、ML、Runtime、Widgets 和 WinUI。确切分包版本与内容哈希见 [Windows 锁文件](https://github.com/3tarl1ght/caja/blob/v0.2.5/platforms/windows/packages.lock.json)、[本地库锁文件](https://github.com/3tarl1ght/caja/blob/v0.2.5/src/packages.lock.json)与[测试锁文件](https://github.com/3tarl1ght/caja/blob/v0.2.5/tests/packages.lock.json)。
+Microsoft 软件包版权归 Microsoft Corporation 及相应贡献者所有。Windows App SDK 的分包包括 AI、Base、DWrite、Foundation、InteractiveExperiences、ML、Runtime、Widgets 和 WinUI。确切分包版本与内容哈希见 [Windows 锁文件](https://github.com/3tarl1ght/caja/blob/v0.2.6/platforms/windows/packages.lock.json)、[本地库锁文件](https://github.com/3tarl1ght/caja/blob/v0.2.6/src/packages.lock.json)与[测试锁文件](https://github.com/3tarl1ght/caja/blob/v0.2.6/tests/packages.lock.json)。
 
 ## Rust 排程核心
 
-使用 [Rust 1.90.0](https://github.com/rust-lang/rust/blob/1.90.0/COPYRIGHT) 标准库与 Windows GNU 工具链验证。各 crate 版本和校验值见 [Cargo.lock](https://github.com/3tarl1ght/caja/blob/v0.2.5/core/Cargo.lock)。以下条款来自所列版本的包内 Cargo.toml 和许可文件。
+使用 [Rust 1.90.0](https://github.com/rust-lang/rust/blob/1.90.0/COPYRIGHT) 标准库与 Windows GNU 工具链验证。各 crate 版本和校验值见 [Cargo.lock](https://github.com/3tarl1ght/caja/blob/v0.2.6/core/Cargo.lock)。以下条款来自所列版本的包内 Cargo.toml 和许可文件。
 
 | crate | 版本 | 许可标识 |
 | --- | --- | --- |
