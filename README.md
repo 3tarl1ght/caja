@@ -25,9 +25,13 @@
 
 ### 桌面待办与番茄钟
 
-小号番茄钟显示倒计时，中号还能看到当前任务。你可以把重要事项单独放在桌面上，也可以把组件拖到屏幕边缘，暂时收起一半。
+待办和番茄钟可以悬浮置顶，也可以贴在桌面上。拖到屏幕边缘即可半隐藏。
 
-[![桌面贴纸模式下的待办清单、重要事项和两种尺寸的番茄钟](docs/previews/widgets.png)](docs/previews/widgets.png)
+<p align="center">
+  <a href="docs/previews/widgets-light.png">
+    <img src="docs/previews/widgets-light.png" width="72%" alt="银灰色壁纸上并排放置的桌面待办清单和番茄钟">
+  </a>
+</p>
 
 ### Windows 界面
 
