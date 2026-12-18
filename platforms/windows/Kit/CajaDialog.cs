@@ -157,13 +157,24 @@ internal sealed class CajaDialog
         {
             Background = ControlGlass.Panel(), Padding = new(23, 21, 23, 20),
             BorderBrush = BrushOf(Night ? "606063" : "FFFFFF", 198), BorderThickness = new(1),
-            CornerRadius = new(25), Child = layout, MaxWidth = BodyWidth + 48,
-            HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Center,
-            Shadow = new ThemeShadow(), Translation = new Vector3(0, 0, 34)
+            CornerRadius = new(25), Child = layout
         };
         AutomationProperties.SetName(shell, Title);
         AutomationProperties.SetAutomationId(shell, "CajaDialog");
-        scrim.Children.Add(shell);
+        // Elevate the decorative shadow only. The dialog and its hit targets
+        // stay on the layout plane, including while the overlay fades in.
+        var shadow = new Border
+        {
+            Background = BrushOf(Paper), CornerRadius = shell.CornerRadius,
+            Shadow = new ThemeShadow(), Translation = new Vector3(0, 0, 34),
+            IsHitTestVisible = false
+        };
+        var panel = new Grid
+        {
+            MaxWidth = BodyWidth + 48, VerticalAlignment = VerticalAlignment.Center,
+            Children = { shadow, shell }
+        };
+        scrim.Children.Add(panel);
         var pending = completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
         shell.Loaded += (_, _) =>
         {
@@ -173,6 +184,8 @@ internal sealed class CajaDialog
             Opened?.Invoke(this, EventArgs.Empty);
         };
         owner.Children.Add(scrim);
+        UI.Enter(scrim, 0, 150);
+        UI.Enter(panel, 0, 210);
         return pending.Task;
     }
 }

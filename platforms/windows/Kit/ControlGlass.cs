@@ -9,8 +9,7 @@ namespace Caja.Windows;
 // Input, glyphs and text stay native, outside the raster layer.
 internal static class ControlGlass
 {
-    enum Kind { Quiet, Action, Row, Segment }
-    readonly record struct Shape(int Width, int Height, int Radius, Kind Kind, bool Dark);
+    readonly record struct Shape(int Width, int Height, int Radius, bool Dark);
     static readonly Dictionary<Shape, WriteableBitmap> cache = [];
     static readonly AccessibilitySettings accessibility = new();
     static readonly UISettings settings = new();
@@ -30,76 +29,178 @@ internal static class ControlGlass
         ? Wash("282829", "232325", "252527") : Wash("EDEDEE", "E9E9EB", "E6E6E8");
     internal static Brush Panel() => Night
         ? Wash("343435", "2C2C2E", "28282A") : Wash("FFFFFF", "FAFAFB", "F6F6F7");
-    internal static Brush Quiet() => Night
-        ? Wash("464648", "39393B", "353537") : Wash("FFFFFF", "EFEFF0", "E6E6E7");
     internal static Brush Tab() => Night ? BrushOf("49494C") : BrushOf("FFFFFF", 226);
 
-    internal static void Select(Button button)
-    {
-        AutomationProperties.SetItemStatus(button, "已选择");
-        Apply(button, Kind.Row);
-    }
-    internal static void ButtonFace(Button button, bool primary) => Apply(button, primary ? Kind.Action : Kind.Quiet);
-    internal static void Segment(Button button) => Apply(button, Kind.Segment);
+    private const string RestingGlass = "CajaRestingGlass";
+    private const string GlassAttached = "CajaGlassAttached";
 
-    static void Apply(Button button, Kind kind)
+    internal static void Highlight(Button button) => button.Resources[RestingGlass] = true;
+
+    internal static void Attach(Button button, bool atRest = false)
     {
-        bool dark = Night;
-        if (Flat)
-        {
-            button.Background = kind == Kind.Row || kind == Kind.Segment ? Tab() : BrushOf(Soft);
-            button.BorderThickness = new(kind == Kind.Row ? 2 : 1);
-            button.BorderBrush = BrushOf(Ink, accessibility.HighContrast ? (byte)255 : (byte)72);
-            return;
-        }
+        if (atRest) Highlight(button);
+        if (button.Resources.ContainsKey(GlassAttached)) return;
+        button.Resources[GlassAttached] = true;
         Border? relief = null;
+        Border? reflection = null;
+        bool hovering = false;
+        Shape? current = null;
+
         void Update()
         {
-            if (relief == null || button.ActualHeight < 1 || button.ActualWidth < 1) return;
-            int w = (int)Math.Round(button.ActualWidth), h = (int)Math.Round(button.ActualHeight);
-            int r = Math.Min(Math.Min(w, h) / 2, (int)Math.Round(button.CornerRadius.TopLeft));
-            var shape = new Shape(w, h, r, kind, dark);
-            if (!cache.TryGetValue(shape, out var image))
+            if (relief == null) return;
+            bool resting = button.Resources.ContainsKey(RestingGlass);
+            relief.Opacity = resting ? 1 : 0;
+            if (Flat)
             {
-                if (cache.Count >= 96) cache.Clear();
-                cache[shape] = image = Render(shape);
+                if (resting)
+                {
+                    if (button.Background is not SolidColorBrush background || background.Color.A == 0)
+                        button.Background = BrushOf(Soft);
+                    if (button.BorderThickness == new Thickness(0))
+                    {
+                        button.BorderThickness = new(1);
+                        button.BorderBrush = BrushOf(Ink, accessibility.HighContrast ? (byte)255 : (byte)72);
+                    }
+                }
+                return;
             }
-            relief.Background = new ImageBrush { ImageSource = image, Stretch = Stretch.Fill };
+            if ((!resting && !hovering) || button.ActualHeight < 1 || button.ActualWidth < 1) return;
+            int width = (int)Math.Round(button.ActualWidth), height = (int)Math.Round(button.ActualHeight);
+            int radius = Math.Min(Math.Min(width, height) / 2, (int)Math.Round(button.CornerRadius.TopLeft));
+            var shape = new Shape(width, height, radius, button.ActualTheme == ElementTheme.Dark);
+            if (shape == current) return;
+            relief.Background = Surface(shape);
             relief.Margin = new(-Halo);
+            current = shape;
         }
+
         button.Loaded += (_, _) =>
         {
-            if (VisualTreeHelper.GetChildrenCount(button) > 0 &&
-                VisualTreeHelper.GetChild(button, 0) is FrameworkElement root)
-            {
-                relief = root.FindName("Relief") as Border;
-                Update();
-            }
+            if (VisualTreeHelper.GetChildrenCount(button) < 1 ||
+                VisualTreeHelper.GetChild(button, 0) is not FrameworkElement root) return;
+            relief = root.FindName("Relief") as Border;
+            reflection = root.FindName("Reflection") as Border;
+            current = null;
+            Update();
         };
         button.SizeChanged += (_, _) => Update();
+        button.ActualThemeChanged += (_, _) => Update();
+        button.PointerEntered += (_, _) => { hovering = true; Update(); };
 
-        // A small reflection follows the pointer within this button only.
-        // No shared animation crosses the workspace when focus changes.
         RadialGradientBrush? shine = null;
         button.PointerMoved += (_, e) =>
         {
-            if (relief?.Parent is not Grid grid || button.ActualWidth <= 0) return;
+            if (Flat || reflection == null || button.ActualWidth <= 0) return;
             if (shine == null)
             {
                 shine = new RadialGradientBrush { RadiusX = .4, RadiusY = .93 };
-                shine.GradientStops.Add(new() { Color = Rgb("FFFFFF", dark ? (byte)30 : (byte)134) });
+                shine.GradientStops.Add(new());
                 shine.GradientStops.Add(new() { Color = Rgb("FFFFFF", 0), Offset = 1 });
             }
-            if (grid.FindName("Reflection") is not Border glint) return;
+            shine.GradientStops[0].Color = Rgb("FFFFFF", button.ActualTheme == ElementTheme.Dark ? (byte)30 : (byte)134);
             double x = Math.Clamp(e.GetCurrentPoint(button).Position.X / button.ActualWidth, 0, 1);
             shine.Center = shine.GradientOrigin = new(x, .02);
-            glint.Background = shine;
+            reflection.Background = shine;
         };
         button.PointerExited += (_, _) =>
         {
-            if (relief?.Parent is Grid grid && grid.FindName("Reflection") is Border glint)
-                glint.Background = null;
+            hovering = false;
+            if (reflection != null) reflection.Background = null;
         };
+    }
+
+    private static ImageBrush Surface(Shape shape)
+    {
+        if (!cache.TryGetValue(shape, out var image))
+        {
+            if (cache.Count >= 96) cache.Clear();
+            cache[shape] = image = Render(shape);
+        }
+        return new ImageBrush { ImageSource = image, Stretch = Stretch.Fill };
+    }
+
+    internal static FrameworkElement Toggle(string name, bool value, Action<bool> changed,
+        string? onLabel = null, string? offLabel = null)
+    {
+        bool highContrast = accessibility.HighContrast;
+        bool labeled = onLabel != null && offLabel != null;
+        var knob = new Border
+        {
+            Width = 18, Height = 18, CornerRadius = new(9), Background = BrushOf("FFFFFF"),
+            BorderThickness = new(1), BorderBrush = BrushOf("000000", 20),
+            HorizontalAlignment = HorizontalAlignment.Left
+        };
+        var track = new Border { CornerRadius = new(12), Padding = new(2.5), Child = knob };
+        var glass = new Border { Margin = new(-Halo), IsHitTestVisible = false };
+        var surface = new Grid { Width = 40, Height = 23, Children = { glass, track } };
+        var label = Txt("", 13, Ink, true);
+        label.IsHitTestVisible = false;
+        var toggle = new Microsoft.UI.Xaml.Controls.Primitives.ToggleButton
+        {
+            Content = surface, IsChecked = value, Padding = new(0), BorderThickness = new(0),
+            MinWidth = 0, MinHeight = 0, Width = labeled ? 40 : 44, Height = labeled ? 23 : 32, CornerRadius = new(labeled ? 12 : 16),
+            FocusVisualPrimaryBrush = BrushOf(Accent), FocusVisualSecondaryBrush = BrushOf(Ink, 0),
+            FocusVisualPrimaryThickness = new(1), FocusVisualMargin = new(1)
+        };
+        AutomationProperties.SetName(toggle, name);
+        bool hover = false;
+        void PaintTrack()
+        {
+            if (highContrast) return;
+            bool on = toggle.IsChecked == true;
+            bool dark = toggle.ActualTheme == ElementTheme.Dark;
+            var tint = on ? (dark ? "8CBFFF" : "235EB6") : (dark ? "606060" : "CFCFCF");
+            byte opacity = (on, hover) switch
+            {
+                (true, true) => 200,
+                (true, false) => 174,
+                (false, true) => 76,
+                _ => 42
+            };
+            track.Background = BrushOf(tint, Flat ? (byte)255 : opacity);
+        }
+        void UpdateTrackMaterial()
+        {
+            glass.Background = Flat ? null : Surface(new Shape(40, 23, 11, toggle.ActualTheme == ElementTheme.Dark));
+            PaintTrack();
+        }
+        toggle.Loaded += (_, _) => UpdateTrackMaterial();
+        toggle.ActualThemeChanged += (_, _) => UpdateTrackMaterial();
+        toggle.PointerEntered += (_, _) => { hover = true; PaintTrack(); };
+        toggle.PointerExited += (_, _) => { hover = false; PaintTrack(); };
+        void Update(bool animated)
+        {
+            bool on = toggle.IsChecked == true;
+            if (labeled) label.Text = on ? onLabel! : offLabel!;
+            if (highContrast) { toggle.Content = on ? "开" : "关"; return; }
+            PaintTrack();
+            knob.Background = BrushOf("FFFFFF");
+            var target = new System.Numerics.Vector3(on ? 17 : 0, 0, 0);
+            if (!animated || !new global::Windows.UI.ViewManagement.UISettings().AnimationsEnabled)
+            {
+                knob.Translation = target;
+                return;
+            }
+            var compositor = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(track).Compositor;
+            var animation = compositor.CreateVector3KeyFrameAnimation();
+            animation.Target = nameof(UIElement.Translation);
+            animation.Duration = TimeSpan.FromMilliseconds(165);
+            animation.InsertKeyFrame(1, target, compositor.CreateCubicBezierEasingFunction(new(.16f, .82f), new(.25f, 1)));
+            knob.StartAnimation(animation);
+        }
+        if (!highContrast)
+        {
+            var clear = BrushOf(Paper, 0);
+            toggle.Background = clear;
+            foreach (var state in new[] { "PointerOver", "Pressed", "Checked", "CheckedPointerOver", "CheckedPressed" })
+                toggle.Resources["ToggleButtonBackground" + state] = clear;
+        }
+        Update(false);
+        toggle.Checked += Changed;
+        toggle.Unchecked += Changed;
+        void Changed(object sender, RoutedEventArgs e) { Update(true); changed(toggle.IsChecked == true); }
+        return labeled ? RowOf(9, toggle, label) : toggle;
     }
 
     static double Distance(double x, double y, double width, double height, double r)
@@ -116,8 +217,8 @@ internal static class ControlGlass
     {
         const int scale = 3;
         int w = (s.Width + 2 * Halo) * scale, h = (s.Height + 2 * Halo) * scale;
-        bool row = s.Kind == Kind.Row, primary = s.Kind == Kind.Action;
-        double lift = primary ? .93 : row ? .84 : s.Kind == Kind.Segment ? .50 : .32;
+        // Match the material of the workbench's Customize button at every size.
+        const double lift = .32;
         var pixels = new byte[4 * w * h];
         for (int y = 0; y < h; ++y)
         for (int x = 0; x < w; ++x)
@@ -151,15 +252,15 @@ internal static class ControlGlass
                 double lower = Math.Max(0, ny);
                 if (s.Dark)
                 {
-                    tone = (row ? 111 : primary ? 130 : 95) - 19 * v + 20 * diffuse;
-                    a = (primary ? .48 : row ? .40 : .28) + rim * .17;
+                    tone = 95 - 19 * v + 20 * diffuse;
+                    a = .28 + rim * .17;
                     tone += (40 + curve * 36) * rim + 50 * spec + 16 * caustic;
                 }
                 else
                 {
                     // Bright glass on the silver rail, neutral refraction on white.
-                    tone = (row ? 255 : primary ? 251 : s.Kind == Kind.Segment ? 255 : 240) + 10 * diffuse - 11 * v;
-                    a = row ? .69 : primary ? .64 : .57;
+                    tone = 240 + 10 * diffuse - 11 * v;
+                    a = .57;
                     tone += spec * 22 + caustic * (7 + 9 * curve);
                     tone -= (18 + lower * 19 + 6 * curve) * rim;
                     tone -= Bell((d - 2.7) / 1.16) * (5 + 5 * lower) * (1 - spec);

@@ -6,36 +6,57 @@ using IOPath = System.IO.Path;
 
 namespace Caja.Windows;
 
-// Raster details are shared by list rows. Navigation and utility glyphs stay vector.
-// Symbols are decoded once from our local SVG primitives, without a browser.
+// Module and action icons share vector assets across surfaces.
 internal static class IconKit
 {
     static readonly Dictionary<string, XElement> shapes = new();
-    static readonly Dictionary<string, BitmapImage> art = [];
+    static BitmapImage? mark;
     internal static string ShellIcon => IOPath.Combine(AppContext.BaseDirectory, "Assets", "Marks", "Caja.ico");
-    public static Image Mark(double size) => Raster("Marks", "Caja", size);
-    internal static Image Detail(string name, double size) => Raster("Details", name, size);
 
-    static Image Raster(string category, string id, double size)
+    internal static Image Mark(double size)
     {
-        if (!art.TryGetValue(id, out var source))
+        mark ??= new BitmapImage
         {
-            var path = IOPath.Combine(AppContext.BaseDirectory, "Assets", category, id + ".png");
-            source = new BitmapImage { DecodePixelWidth = 152, UriSource = new Uri(path) };
-            art[id] = source;
-        }
+            DecodePixelWidth = 152,
+            UriSource = new Uri(IOPath.Combine(AppContext.BaseDirectory, "Assets", "Marks", "Caja.png"))
+        };
         return new Image
         {
-            Width = size, Height = size, Source = source, Stretch = Stretch.Uniform,
+            Width = size, Height = size, Source = mark, Stretch = Stretch.Uniform,
             VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
             IsHitTestVisible = false
         };
     }
+
+    internal static FrameworkElement Module(string key, double size)
+    {
+        var color = key switch
+        {
+            "focus" => Night ? "B1A6FF" : "5944C0",
+            "star" => Night ? "FFD36A" : "A26B00",
+            "tasks" => Night ? "7DE1B8" : "007758",
+            "favorites" => Night ? "FFA9C3" : "A12E59",
+            "reports" => Night ? "99CDFF" : "2464A8",
+            "transfer" => Night ? "80DAEB" : "067386",
+            "widgets" => Night ? "CCA8FA" : "7749AA",
+            "settings" => Night ? "C1CBDA" : "576881",
+            _ => Accent
+        };
+        if (new global::Windows.UI.ViewManagement.AccessibilitySettings().HighContrast) color = Ink;
+        return Icon(key, size, color);
+    }
+
+    internal static FrameworkElement TaskCircle(double size, Brush ink, bool done)
+    {
+        var circle = new Grid { Width = size, Height = size, IsHitTestVisible = false };
+        circle.Children.Add(new Ellipse { Stroke = ink, StrokeThickness = 1.65 });
+        if (done) circle.Children.Add(Symbol("check", size * .67, ink));
+        return circle;
+    }
+
     internal static FrameworkElement Icon(string key, double size, string color) => Symbol(key, size, BrushOf(color));
     internal static FrameworkElement Symbol(string name, double size, Brush ink)
     {
-        bool filled = name == "starred";
-        if (filled) name = "star";
         bool navigation = name is "home" or "focus" or "star" or "tasks" or "favorites" or "reports" or "transfer" or "widgets" or "settings";
         if (!shapes.TryGetValue(name, out var source))
         {
@@ -68,7 +89,7 @@ internal static class IconKit
                     break;
                 default: throw new InvalidDataException($"Unsupported icon element in {name}");
             }
-            if (filled || (string?)item.Attribute("fill") != "none") shape.Fill = ink;
+            if ((string?)item.Attribute("fill") != "none") shape.Fill = ink;
             if (item.Attribute("stroke") != null)
             {
                 shape.Stroke = ink;

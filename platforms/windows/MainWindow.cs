@@ -13,7 +13,7 @@ internal sealed partial class MainWindow : Window
     readonly Grid root = new();
     readonly Grid body = new();
     readonly StackPanel captions = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
-        VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false };
+        VerticalAlignment = VerticalAlignment.Top, Margin = new(0, 6, 24, 0), Spacing = 8 };
     readonly Border nav = new() { CornerRadius = new(17), Margin = new(9, 9, 0, 9), BorderThickness = new(1) };
     readonly Border main = new() { Padding = new(31, 6, 31, 26) };
     readonly Border notice = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Padding = new(18, 10, 18, 11), Margin = new(0, 0, 0, 18), CornerRadius = new(22), Visibility = Visibility.Collapsed, IsHitTestVisible = false };
@@ -22,7 +22,7 @@ internal sealed partial class MainWindow : Window
     {
         ["home"] = ("工作台", "home"),
         ["focus"] = ("专注计划", "focus"),
-        ["star"] = ("重要事项", "starred"),
+        ["star"] = ("重要事项", "star"),
         ["tasks"] = ("待办事项", "tasks"),
         ["favorites"] = ("文本收藏", "favorites"),
         ["reports"] = ("周报记录", "reports"),
@@ -48,19 +48,14 @@ internal sealed partial class MainWindow : Window
         var h = Math.Min((int)(800 * scale), area.Height - 24);
         if (AppWindow.Presenter is OverlappedPresenter presenter) { presenter.PreferredMinimumWidth = (int)Math.Min(w, 780 * scale); presenter.PreferredMinimumHeight = (int)Math.Min(h, 560 * scale); }
         AppWindow.MoveAndResize(new RectInt32(area.X + (area.Width - w) / 2, area.Y + (area.Height - h) / 2, w, h));
-        ExtendsContentIntoTitleBar = true;
-        var strip = new Grid { Height = 34, Background = BrushOf(Paper, 0), Margin = new(0, 0, 142, 0) };
+        var strip = new Grid { Height = 38, Background = BrushOf(Paper, 0), Margin = new(0, 0, 132, 0) };
         body.ColumnDefinitions.Add(new() { Width = new(225) });
         body.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) });
         var content = Sections(strip, main, 0); Grid.SetColumn(content, 1);
         body.Children.Add(nav); body.Children.Add(content);
-        root.Children.Add(body); root.Children.Add(captions); root.Children.Add(notice); Content = root; SetTitleBar(strip);
-        WindowCorners.Attach(this, 26);
-        WindowFrame.Attach(this, root, 26);
-        AppWindow.Changed += (_, args) =>
-        {
-            if (!closed && (args.DidSizeChange || args.DidPresenterChange)) DrawCaptions();
-        };
+        root.Children.Add(body); root.Children.Add(captions); root.Children.Add(notice); Content = root;
+        Canvas.SetZIndex(captions, 1);
+        WindowFrame.Attach(this, root, strip, captions);
         app.Navigate = key => { Reveal(); Go(key); };
         app.CreateTask = () => { Reveal(); EditTask(); };
         app.Toast = Notify;
@@ -143,64 +138,41 @@ internal sealed partial class MainWindow : Window
         };
         tick.Start();
     }
-    // Draw the capsule material behind the OS caption symbols. Windows retains
-    // resize, maximize hover layouts, system commands and keyboard shortcuts.
-    (bool Dark, bool Zoom, double W, double H) captionKey;
-    void DrawCaptions()
-    {
-        var bar = AppWindow.TitleBar;
-        bool zoom = AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Maximized };
-        var scale = root.XamlRoot?.RasterizationScale ?? 1;
-        double w = bar.RightInset > 0 ? bar.RightInset / scale / 3 : 46;
-        double h = bar.Height > 0 ? bar.Height / scale : 32;
-        w = Math.Clamp(w, 32, 52); h = Math.Clamp(h, 26, 34);
-        if (captionKey == (Night, zoom, w, h)) return;
-        captionKey = (Night, zoom, w, h);
-        var clear = Rgb(Paper, 0);
-        bar.ButtonBackgroundColor = bar.ButtonInactiveBackgroundColor = clear;
-        bar.ButtonForegroundColor = bar.ButtonInactiveForegroundColor = Rgb(Muted);
-        bar.ButtonHoverForegroundColor = bar.ButtonPressedForegroundColor = Rgb(Ink);
-        bar.ButtonHoverBackgroundColor = Rgb(Ink, 23);
-        bar.ButtonPressedBackgroundColor = Rgb(Ink, 44);
-        captions.Children.Clear();
-        for (int i = 0; i < 3; i++)
-        {
-            var surface = new Border { Background = ControlGlass.Quiet(), Width = 23, Height = 23,
-                CornerRadius = new(12), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-            captions.Children.Add(new Grid { Width = w, Height = h, Children = { surface } });
-        }
-    }
     void Notify(string s)
     {
         notice.Child = Txt(s, 14, Paper, true, true); notice.Background = BrushOf(Ink, 245);
         notice.Visibility = Visibility.Visible; hide = DateTime.Now.AddSeconds(4.5);
     }
-    void Go(string key)
+    void Go(string key, string? taskCategory = null)
     {
         if (key == "widgets") { widgets?.ShowManager(); return; }
-        if (key != page) { query = ""; status = 0; category = ""; scrollOffset = 0; }
+        bool changed = key != page;
+        if (changed) { query = ""; status = 0; category = ""; scrollOffset = 0; }
+        if (taskCategory != null) category = taskCategory;
         page = key; Draw(focusEntry: true);
+        if (changed) UI.Enter(main.Child, 7, 160);
     }
     void Draw(bool refresh = true, bool focusEntry = false)
     {
         Night = app.Dark;
         root.RequestedTheme = Night ? ElementTheme.Dark : ElementTheme.Light;
-        root.Background = BrushOf(WorkspaceColor);
-        DrawCaptions();
+        // Keep the window background clear outside the clipped content.
+        body.Background = BrushOf(WorkspaceColor);
         nav.Background = ControlGlass.Sidebar();
         nav.BorderBrush = BrushOf(Night ? "49494B" : "DCDCDD");
         nav.Padding = mini ? new(5, 12, 5, 10) : new(11, 14, 11, 10);
         Button Entry(string key, int count = 0)
         {
             var title = modules[key].Name; bool on = page == key;
-            var glyph = Glyph(key, 20, Ink);
+            var glyph = IconKit.Module(modules[key].Icon, 20);
             UIElement label = mini ? glyph : Split(RowOf(11, glyph, Txt(title, 14, on ? Tint : Ink, on)), Txt(count > 0 ? count.ToString() : "", 12, on ? Tint : Muted));
             var btn = Hit(label, () => Go(key), title, true);
             AutomationProperties.SetAutomationId(btn, "Navigation-" + key);
             btn.Height = 41; btn.CornerRadius = new(13); btn.Padding = new(mini ? 0 : 12, 0, mini ? 0 : 13, 0);
             if (on)
             {
-                ControlGlass.Select(btn);
+                ControlGlass.Highlight(btn);
+                AutomationProperties.SetItemStatus(btn, "已选择");
                 if (focusEntry) btn.Loaded += FocusDestination;
             }
             else btn.Resources["ButtonBackgroundPointerOver"] = BrushOf(Ink, 11);
@@ -231,7 +203,7 @@ internal sealed partial class MainWindow : Window
                 var t = Txt("分类", 12, Muted, true); t.Margin = new(14, 14, 0, 4); items.Children.Add(t);
                 foreach (string cat in cats)
                 {
-                    var b = Hit(RowOf(13, Dot(Shade(cat)), Txt(cat)), () => { Go("tasks"); category = cat; Draw(); }, cat, true);
+                    var b = Hit(RowOf(13, Dot(Shade(cat)), Txt(cat)), () => Go("tasks", cat), cat, true);
                     b.Padding = new(17, 6, 0, 6); items.Children.Add(b);
                 }
             }

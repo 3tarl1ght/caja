@@ -43,11 +43,11 @@ internal sealed partial class MainWindow
     }
     Button Check(TodoItem item)
     {
-        var circle = new Grid { Width = 23, Height = 23 };
-        var state = IconKit.Detail(item.Done ? "done" : "pending", 22);
-        if (!item.Done && !Night) state.Opacity = .78;
-        circle.Children.Add(state);
-        var b = Hit(circle, () => app.Toggle(item.Id), item.Done ? "标记未完成" : "完成 " + item.Title); b.Height = 32; b.Width = 28; return b;
+        var circle = IconKit.TaskCircle(19, BrushOf(item.Done ? Jade : Muted), item.Done);
+        var b = Hit(circle, () => app.Toggle(item.Id), item.Done ? "标记未完成" : "完成 " + item.Title);
+        b.Height = b.Width = 32;
+        b.CornerRadius = new(16);
+        return b;
     }
     FrameworkElement TaskRow(TodoItem task, bool simple = false, bool draggable = false)
     {
@@ -72,8 +72,8 @@ internal sealed partial class MainWindow
         if (!draggable && (!simple || task.Star))
         {
             string action = task.Star ? "取消重要" : "标为重要";
-            var symbol = task.Star ? (FrameworkElement)IconKit.Detail("important", 21) : Glyph("star", 17, Muted);
-            var button = Hit(symbol, () => app.Save(task with { Star = !task.Star }), action);
+            var symbol = task.Star ? IconKit.Module("star", 17) : Glyph("star", 17, Muted);
+            var button = Hit(symbol, () => app.Save(task with { Star = !task.Star }), action, glassAtRest: true);
             button.Width = button.Height = 32; button.CornerRadius = new(16);
             ToolTipService.SetToolTip(button, action);
             if (simple) tools.Children.Insert(0, button);
@@ -125,7 +125,7 @@ internal sealed partial class MainWindow
     }
     static FrameworkElement Empty(string icon, string label, string detail, Button action)
     {
-        var badge = new Border { Background = BrushOf(Hover), CornerRadius = new(16), Width = 50, Height = 50, Child = Glyph(icon, 24, Tint) };
+        var badge = new Border { Background = BrushOf(Hover), CornerRadius = new(16), Width = 50, Height = 50, Child = IconKit.Module(icon, 24) };
         var p = Col(9, badge, Txt(label, 16, Ink, true), Txt(detail, 13, Muted), action);
         foreach (FrameworkElement child in p.Children) child.HorizontalAlignment = HorizontalAlignment.Center;
         p.Margin = new(0, 20, 0, 13); p.VerticalAlignment = VerticalAlignment.Center; return p;

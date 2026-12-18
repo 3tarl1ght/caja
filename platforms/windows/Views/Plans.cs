@@ -42,7 +42,7 @@ internal sealed partial class MainWindow
         var timeline = new Grid { Height = 14, CornerRadius = new(7), ColumnSpacing = 2 };
         foreach (var part in s.Segments.Take(300))
         {
-            var color = part.Type switch { "work" => Graphite, "skip" => Line, _ => Orange };
+            var color = part.Type switch { "work" => Graphite, "skip" => Line, _ => RestBlue };
             timeline.ColumnDefinitions.Add(new() { Width = new(Math.Max(1, part.End - part.Start), GridUnitType.Star) });
             var slice = new Border { Background = BrushOf(color) };
             ToolTipService.SetToolTip(slice, $"{TimeText(part.Start)} – {TimeText(part.End)}   {PartTitle(part.Type)}");
@@ -154,6 +154,7 @@ internal sealed partial class MainWindow
     {
         var p = app.Plan;
         var mode = new CajaChoice { ItemsSource = new[] { "连续短时", "全天分段" }, SelectedIndex = p.Day ? 1 : 0, HorizontalAlignment = HorizontalAlignment.Stretch };
+        AutomationProperties.SetName(mode, "安排模式");
         TextBox Number(int n) => Field("分钟", n.ToString(), 4);
         var begin = Field("09:00", p.Start, 5); var total = Number(p.Total); var every = Number(p.Every); var rest = Number(p.Rest);
         var error = Txt("", 13, Night ? "FF9B89" : "C13323", false, true);

@@ -23,6 +23,7 @@ internal sealed partial class WidgetWindow
     private FrameworkElement? _pauseGlyph;
     private Button? _play;
     private Ellipse? _remaining;
+    private ProgressBar? _progress;
 
     private TextBlock Label(string text, double size, bool emphatic = false) => new()
     {
@@ -52,6 +53,7 @@ internal sealed partial class WidgetWindow
         };
         AutomationProperties.SetName(button, name);
         button.Click += (_, _) => invoke();
+        ControlGlass.Attach(button, atRest: Spec.Timer);
         return button;
     }
 
@@ -61,6 +63,9 @@ internal sealed partial class WidgetWindow
     {
         _source = null;
         _lastClock = null;
+        _remaining = null;
+        _progress = null;
+        _title = null;
         _face.Children.Clear();
         if (Spec.Fold != "")
         {
@@ -70,7 +75,8 @@ internal sealed partial class WidgetWindow
                 _kit.Commit(Spec);
             }, 17));
         }
-        else if (Spec.Timer) BuildTimer();
+        else if (Spec.Sticky && Spec.Timer) BuildTimer();
+        else if (Spec.Timer) BuildFloatingTimer();
         else BuildTasks();
         Refresh();
     }
@@ -87,24 +93,40 @@ internal sealed partial class WidgetWindow
     private void BuildTasks()
     {
         var column = new StackPanel { Margin = new Thickness(16, 11, 16, 10), Spacing = 1 };
-        var header = new Grid { Height = 32 };
+        var header = new Grid { Height = 32, ColumnSpacing = 8 };
+        header.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) });
+        header.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
         header.Children.Add(Label(Spec.Name, 16, true));
-        _counter = new TextBlock { Foreground = _ink };
-        _counter.FontSize = 25;
-        _counter.FontWeight = FontWeights.SemiBold;
-        _counter.FontFamily = new FontFamily("Segoe UI Variable Display");
-        _counter.IsTextScaleFactorEnabled = false;
-        var counter = _counter;
-        var add = Press(counter, "添加待办", () => App.NewTask(), 16);
-        add.MinWidth = 32;
-        add.HorizontalAlignment = HorizontalAlignment.Right;
-        var plus = Glyph("plus", 16);
-        void Swap(bool hover) => add.Content = hover || add.FocusState == FocusState.Keyboard ? plus : counter;
-        add.PointerEntered += (_, _) => Swap(true);
-        add.PointerExited += (_, _) => Swap(false);
-        add.GotFocus += (_, _) => Swap(false);
-        add.LostFocus += (_, _) => Swap(false);
-        header.Children.Add(add);
+        _counter = Label("", Spec.Sticky ? 25 : 13, true);
+        if (Spec.Sticky)
+        {
+            _counter.FontFamily = new FontFamily("Segoe UI Variable Display");
+            var counter = _counter;
+            var add = Press(counter, "添加待办", App.NewTask, 16);
+            add.MinWidth = 32;
+            var plus = Glyph("plus", 16);
+            void Swap(bool hover) => add.Content = hover || add.FocusState == FocusState.Keyboard ? plus : counter;
+            add.PointerEntered += (_, _) => Swap(true);
+            add.PointerExited += (_, _) => Swap(false);
+            add.GotFocus += (_, _) => Swap(false);
+            add.LostFocus += (_, _) => Swap(false);
+            Grid.SetColumn(add, 1);
+            header.Children.Add(add);
+        }
+        else
+        {
+            header.ColumnDefinitions.Add(new() { Width = new(30) });
+            Grid.SetColumn(_counter, 1);
+            _counter.Opacity = .64;
+            header.Children.Add(_counter);
+            var add = Press(IconKit.Icon("plus", 16, Accent), "添加待办", App.NewTask);
+            Grid.SetColumn(add, 2);
+            header.Children.Add(add);
+            var rule = Rule();
+            rule.VerticalAlignment = VerticalAlignment.Bottom;
+            Grid.SetColumnSpan(rule, 3);
+            header.Children.Add(rule);
+        }
         column.Children.Add(header);
         _rows = new StackPanel();
         column.Children.Add(_rows);
@@ -141,12 +163,12 @@ internal sealed partial class WidgetWindow
         {
             string empty = Spec.Star ? "暂无重要事项" : "暂无待办";
             var create = Press(Label(empty + "  ＋", 13), "添加待办", () => App.NewTask());
-            create.Height = 88;
+            create.Height = Spec.Sticky ? 88 : 68;
             _rows.Children.Add(create);
         }
         foreach (var (id, title, start) in next)
         {
-            var line = new Grid { Height = Spec.Wide ? 29 : 37 };
+            var line = new Grid { Height = !Spec.Sticky || Spec.Wide ? 29 : 37 };
             if (_rows.Children.Count > 0)
                 line.Children.Add(new Border
                 {
@@ -156,14 +178,8 @@ internal sealed partial class WidgetWindow
                     VerticalAlignment = VerticalAlignment.Top,
                     Opacity = .16
                 });
-            var check = Press(new Ellipse
-            {
-                Width = 16,
-                Height = 16,
-                Stroke = _ink,
-                StrokeThickness = 1.45,
-                Opacity = .88
-            }, "完成 " + title, () => App.Toggle(id), 15);
+            var check = Press(IconKit.TaskCircle(16, _ink, false),
+                "完成 " + title, () => App.Toggle(id), 15);
             check.HorizontalAlignment = HorizontalAlignment.Left;
             check.Width = 28; check.Height = 28; check.Margin = new Thickness(-6, 0, 0, 0);
             line.Children.Add(check);
@@ -237,12 +253,7 @@ internal sealed partial class WidgetWindow
         center.Children.Add(_time);
         var icon = new Grid { Width = 33, Height = 33 };
         icon.Children.Add(new Ellipse { Fill = _ink, Opacity = .17 });
-        _playGlyph = Glyph("play", 16);
-        _playGlyph.Margin = new Thickness(1, 0, 0, 0);
-        icon.Children.Add(_playGlyph);
-        _pauseGlyph = Glyph("pause", 16);
-        icon.Children.Add(_pauseGlyph);
-        _play = Press(icon, "开始专注", () => App.Play(), 17);
+        _play = TimerButton(icon);
         _play.HorizontalAlignment = HorizontalAlignment.Center;
         _play.Margin = new Thickness(0, 3, 0, 0);
         center.Children.Add(_play);
@@ -265,6 +276,45 @@ internal sealed partial class WidgetWindow
         _face.Children.Add(info);
     }
 
+    private Button TimerButton(Grid icon)
+    {
+        _playGlyph = Glyph("play", 16);
+        _playGlyph.Margin = new Thickness(1, 0, 0, 0);
+        icon.Children.Add(_playGlyph);
+        _pauseGlyph = Glyph("pause", 16);
+        icon.Children.Add(_pauseGlyph);
+        var button = Press(icon, "开始专注", App.Play, 17);
+        button.VerticalAlignment = VerticalAlignment.Center;
+        return button;
+    }
+
+    private void BuildFloatingTimer()
+    {
+        var panel = Col(4);
+        panel.Margin = new(15, 8, 15, 8);
+        _phase = Label("", 12, true);
+        _phase.Opacity = .75;
+        _time = Label("", 31, true);
+        _time.FontFamily = new("Segoe UI Variable Display");
+        var icon = new Grid { Width = 34, Height = 34 };
+        icon.Children.Add(new Ellipse { Fill = BrushOf(Accent, 55) });
+        _play = TimerButton(icon);
+        panel.Children.Add(Split(Col(2, _phase, _time), _play));
+        _progress = new ProgressBar { Minimum = 0, Maximum = 1, Foreground = BrushOf(Accent), Height = 5 };
+        _progress.Margin = new(0, 4, 0, 0);
+        AutomationProperties.SetName(_progress, "当前阶段进度");
+        panel.Children.Add(_progress);
+        if (Spec.Wide)
+        {
+            _title = Label("", 13);
+            var open = Press(_title, "打开专注计划", () => App.Open("focus"));
+            open.Height = 25;
+            open.HorizontalContentAlignment = HorizontalAlignment.Left;
+            panel.Children.Add(open);
+        }
+        _face.Children.Add(panel);
+    }
+
     private void UpdateTimer()
     {
         var clock = App.Clock;
@@ -278,8 +328,10 @@ internal sealed partial class WidgetWindow
         _pauseGlyph!.Visibility = clock.Running ? Visibility.Visible : Visibility.Collapsed;
         AutomationProperties.SetName(_play!, clock.Running ? "暂停" : clock.Started ? "继续" : "开始专注");
         if (_title != null) _title.Text = string.IsNullOrWhiteSpace(clock.Title) ? clock.Phase : clock.Title;
-        double radius = (_remaining!.Width - _remaining.StrokeThickness) / 2;
         double turns = Math.Clamp(clock.Fraction, 0, 1);
+        if (_progress != null) _progress.Value = turns;
+        if (_remaining == null) return;
+        double radius = (_remaining.Width - _remaining.StrokeThickness) / 2;
         _remaining.StrokeDashArray = new DoubleCollection
         {
             Math.Max(.01, 2 * Math.PI * radius * turns / _remaining.StrokeThickness), 200

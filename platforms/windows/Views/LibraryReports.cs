@@ -190,7 +190,7 @@ internal sealed partial class LibraryViews
                 AutomationProperties.SetAutomationId(tab, $"ReportTab-{kind}");
                 if (active)
                 {
-                    ControlGlass.Segment(tab);
+                    ControlGlass.Highlight(tab);
                     AutomationProperties.SetItemStatus(tab, "当前周期");
                     if (focus) tab.Loaded += (_, _) => tab.Focus(FocusState.Keyboard);
                 }
@@ -334,7 +334,7 @@ internal sealed partial class LibraryViews
         var weekday = "日一二三四五六"[(int)date.DayOfWeek];
         var heading = Label($"{date:M 月 d 日}   周{weekday}", 19, true);
         var notes = Surface(Column(Across(heading, status), editor, Across(append, arrange, archive)));
-        var summary = Surface(Column(Across(Row(IconKit.Detail("reports", 26), Label("当天工作", 17, true)), include), activity));
+        var summary = Surface(Column(Across(Row(IconKit.Module("reports", 22), Label("当天工作", 17, true)), include), activity));
         var grid = new Grid { ColumnSpacing = 19, RowSpacing = 17 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.65, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });

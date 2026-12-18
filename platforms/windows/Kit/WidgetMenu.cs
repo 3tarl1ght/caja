@@ -40,11 +40,11 @@ internal sealed class WidgetMenu : Window
         var handle = WinRT.Interop.WindowNative.GetWindowHandle(this);
         var presenter = (OverlappedPresenter)AppWindow.Presenter;
         presenter.IsResizable = presenter.IsMaximizable = presenter.IsMinimizable = false;
-        presenter.SetBorderAndTitleBar(false, false);
+        presenter.SetBorderAndTitleBar(true, false);
         presenter.IsAlwaysOnTop = true;
         presenter.PreferredMinimumWidth = presenter.PreferredMinimumHeight = 1;
         AppWindow.IsShownInSwitchers = false;
-        TileDesktop.RemoveFrame(handle);
+        WindowCorners.Apply(handle, small: true, hideBorder: true);
 
         var list = Col(2);
         foreach (var item in items)
@@ -70,7 +70,7 @@ internal sealed class WidgetMenu : Window
         {
             Background = ControlGlass.Panel(),
             BorderBrush = BrushOf(Line),
-            BorderThickness = new(1), CornerRadius = new(16),
+            BorderThickness = new(1), CornerRadius = new(4),
             RequestedTheme = Night ? ElementTheme.Dark : ElementTheme.Light,
             Padding = new(7), Child = Scroll(list)
         };
@@ -88,7 +88,6 @@ internal sealed class WidgetMenu : Window
         int y = Math.Clamp(preferredY, area.Y + gap, area.Y + area.Height - h - gap);
         var rect = new RectInt32(x, y, w, h);
         AppWindow.MoveAndResize(rect);
-        TileDesktop.Clip(handle, rect, screen.Pixels(16));
         Activated += (_, e) =>
         {
             if (e.WindowActivationState == WindowActivationState.Deactivated && !closing)

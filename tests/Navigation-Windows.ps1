@@ -258,11 +258,20 @@ function Measure-DirectSwitch([string]$Stage, [string]$FromName, [string]$ToName
     $finish=$observations[-1].Center
     $slop=[Math]::Max(2,[int]($from.H*.075))
     $seenTarget=$false
+    $firstTarget=-1
+    $settling=0
     foreach($o in $observations){
         $nearStart=[Math]::Abs($o.Center-$start) -le $slop
         $nearEnd=[Math]::Abs($o.Center-$finish) -le $slop
-        if($nearStart -and $o.FromDelta -le .1 -and !$seenTarget){$o.State='source'}
+        if($nearStart -and $o.FromDelta -le .1 -and !$seenTarget -and $firstTarget -lt 0){$o.State='source'}
         elseif($nearEnd -and $o.ToDelta -le .1){$o.State='target';$seenTarget=$true}
+        elseif(!$seenTarget -and $nearEnd -and $o.Signal -ge .75 -and $o.FromDelta -ge .7){
+            # The newly focused destination can pick up its keyboard outline
+            # on a later composition frame. The highlight must already be on that row.
+            if($firstTarget -lt 0){$firstTarget=$o.TimeMs}
+            if($o.TimeMs-$firstTarget -le 55){$o.State='target-focus';$settling++}
+            else{$o.State='intermediate'}
+        }
         else{$o.State='intermediate'}
     }
     $observations|Export-Csv -Encoding UTF8 -LiteralPath (Join-Path $runDir "$Stage.csv")
@@ -293,7 +302,7 @@ function Measure-DirectSwitch([string]$Stage, [string]$FromName, [string]$ToName
     foreach($f in $frameList){$f.Image.Dispose()}
     $frameList.Clear()
     $outcome=[pscustomobject]@{Stage=$Stage;From=$FromName;To=$ToName;FromRow=$from;ToRow=$to;
-        Frames=$observations.Count;InvokeMs=$invokeMs;Intermediate=$mid.Count;CenterFrom=$start;CenterTo=$finish;
+        Frames=$observations.Count;InvokeMs=$invokeMs;Intermediate=$mid.Count;TargetFocusFrames=$settling;CenterFrom=$start;CenterTo=$finish;
         ContactSheetFrames=$ids;Pass=($checks.Count -eq 0);Failures=$checks.ToArray()}
     Write-Host "$Stage ($FromName -> $ToName) frames=$($outcome.Frames)  intermediate=$($mid.Count)  Y=$start -> $finish  passed=$($outcome.Pass)"
     $results.Add($outcome)
@@ -357,7 +366,7 @@ try {
         $diagnostics=@($bad|ForEach-Object {"$($_.Stage): $($_.Failures -join ', ')"})
         throw "Direct-switch check failed. $($diagnostics -join ' / '). See $runDir"
     }
-    Write-Host "PASS all direct navigation checks. No intermediate frames observed. Artifacts: $runDir"
+    Write-Host "PASS all direct navigation checks. Selection stayed on the source or destination row. Artifacts: $runDir"
 } finally {
     foreach($f in $frameList){$f.Image.Dispose()}
     if($process -and !$process.HasExited -and $root -and $root.Current.ProcessId -eq $process.Id) {

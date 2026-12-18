@@ -13,6 +13,7 @@ namespace Caja.Windows;
 public sealed record WidgetSpec
 {
     public string Id { get; init; } = Guid.NewGuid().ToString("N");
+    public string? GroupId { get; init; }
     public long Created { get; init; } = DateTime.UtcNow.Ticks;
     public bool Timer { get; init; }
     public bool Visible { get; set; }
@@ -31,18 +32,20 @@ public sealed record WidgetSpec
     {
         "L" or "R" => (36, 72),
         "T" or "B" => (72, 36),
-        _ => (Wide ? 356 : 170, 170)
+        _ when Sticky => (Wide ? 356 : 170, 170),
+        _ when Timer => (Wide ? 320 : 236, Wide ? 140 : 106),
+        _ => (Wide ? 320 : 236, Wide ? 174 : 146)
     };
 }
 
 public sealed record WidgetAppearance
 {
     public bool Glass { get; set; } = true;
-    public string Ink { get; set; } = "light";
-    public int Refraction { get; set; } = 100;
-    public int Dispersion { get; set; } = 100;
-    public int Shine { get; set; } = 100;
-    public int Frost { get; set; } = 100;
+    public string Ink { get; set; } = "auto";
+    public int Refraction { get; set; } = 84;
+    public int Dispersion { get; set; } = 75;
+    public int Shine { get; set; } = 116;
+    public int Frost { get; set; } = 24;
 }
 
 internal sealed class WidgetKit : IDisposable
@@ -77,6 +80,11 @@ internal sealed class WidgetKit : IDisposable
         _items = app.Store.List<WidgetSpec>(Bucket);
         foreach (bool timer in new[] { false, true })
             if (!_items.Any(s => s.Timer == timer)) _items.Add(NewItem(timer, 0));
+        foreach (var group in _items.GroupBy(s => s.GroupId ?? s.Id).ToArray())
+        {
+            var first = group.First();
+            if (!group.Any(s => s.Sticky != first.Sticky)) _items.Add(OtherPlacement(first));
+        }
         SortItems();
         foreach (var tile in _items.Where(s => s.Visible))
         {
@@ -134,10 +142,33 @@ internal sealed class WidgetKit : IDisposable
         _nextImageCheck = default;
     }
 
+    private static WidgetSpec OtherPlacement(WidgetSpec tile) => new()
+    {
+        GroupId = tile.GroupId ?? tile.Id,
+        Created = tile.Created,
+        Timer = tile.Timer,
+        Sticky = !tile.Sticky,
+        Wide = tile.Wide,
+        Star = tile.Star,
+        X = tile.X < .5 ? .77 : .16,
+        Y = tile.Y < .5 ? .70 : .18
+    };
+
+    internal void ShowOtherPlacement(WidgetSpec tile)
+    {
+        var other = _items.Single(s => s.Id != tile.Id && (s.GroupId ?? s.Id) == (tile.GroupId ?? tile.Id));
+        if (other.Visible) return;
+        other.Visible = true;
+        // The original anchors the group, even if it was a fresh default.
+        App.Store.Write(Workspace.Edit.Save(Bucket, tile.Id, tile), Workspace.Edit.Save(Bucket, other.Id, other));
+        Apply(other);
+        RefreshManager();
+        _nextImageCheck = default;
+    }
+
     internal void Duplicate(WidgetSpec tile)
     {
-        if (App.Store.Get<WidgetSpec>(Bucket, tile.Id) == null) Remember(tile);
-        int count = _items.Count(s => s.Timer == tile.Timer);
+        int count = _items.Count(s => s.Timer == tile.Timer && !s.Sticky);
         var copy = NewItem(tile.Timer, count);
         copy.Wide = tile.Wide;
         copy.Sticky = tile.Sticky;
@@ -145,6 +176,7 @@ internal sealed class WidgetKit : IDisposable
         copy.Tuck = tile.Tuck;
         copy.Screen = tile.Screen;
         _items.Add(copy);
+        _items.Add(OtherPlacement(copy));
         SortItems();
         Commit(copy);
     }
@@ -252,9 +284,9 @@ internal sealed class WidgetKit : IDisposable
         _managerBody.Children.Clear();
         foreach (var group in _items.GroupBy(item => item.Timer))
         {
-            int number = 1, count = group.Count();
-            foreach (var tile in group)
-                _managerBody.Children.Add(WidgetPanel(tile, number++, count));
+            var pairs = group.GroupBy(item => item.GroupId ?? item.Id).ToArray();
+            for (int i = 0; i < pairs.Length; i++)
+                _managerBody.Children.Add(WidgetPanel(pairs[i].ToArray(), i, pairs.Length));
         }
         _managerBody.Children.Add(AppearancePanel());
         var note = Txt("拖动空白处移动，右键设置。显示桌面时，系统可能会收起贴纸。", 12, Muted, wrap: true);
@@ -262,45 +294,57 @@ internal sealed class WidgetKit : IDisposable
         _managerBody.Children.Add(note);
     }
 
-    private FrameworkElement WidgetPanel(WidgetSpec tile, int number, int count)
+    private FrameworkElement WidgetPanel(WidgetSpec[] pair, int index, int count)
     {
-        string name = (tile.Timer ? "番茄钟" : "待办事项") + (count > 1 ? $" {number}" : "");
+        var tile = pair[0];
+        string name = (tile.Timer ? "番茄钟" : "待办事项") + (count > 1 ? $" {index + 1}" : "");
+        var title = Heading(tile.Timer ? "clock" : "tasks", Ink, name,
+            Txt("可同时开启桌面贴纸和悬浮置顶", 12, Muted));
+        var actions = RowOf(5);
+        if (count > 1)
+            actions.Children.Add(IconBtn("trash", "移除" + name, () =>
+            {
+                App.Store.Write(pair.Select(p => new Workspace.Edit(Bucket, p.Id, null)).ToArray());
+                foreach (var placement in pair)
+                {
+                    _items.Remove(placement);
+                    placement.Visible = false;
+                    Apply(placement);
+                }
+                RefreshManager();
+            }, Muted, 15));
+        actions.Children.Add(IconBtn("plus", "添加同类组件", () => Duplicate(tile), Tint, 15));
+
+        var panel = Col(12, Split(title, actions));
+        foreach (var placement in pair.OrderByDescending(p => p.Sticky))
+            panel.Children.Add(PlacementPanel(placement, name, index));
+        return Card(panel, 15);
+    }
+
+    private FrameworkElement PlacementPanel(WidgetSpec tile, string name, int index)
+    {
+        string mode = tile.Sticky ? "桌面贴纸" : "悬浮置顶";
         var details = Col(9);
         var caption = Txt("", 12, Muted, wrap: true);
         void Update()
         {
             details.Visibility = tile.Visible ? Visibility.Visible : Visibility.Collapsed;
-            caption.Text = tile.Visible
-                ? (tile.Fold != "" ? "已靠边收起" : tile.Sticky ? "贴在普通窗口下方" : "悬浮在其他窗口上方")
-                : tile.Timer ? "显示当前阶段和剩余时间" : "在桌面查看和完成待办";
+            caption.Text = tile.Fold != "" && tile.Visible ? "已靠边收起"
+                : tile.Sticky ? "贴在普通窗口下方，可采样本机壁纸" : "独立控制窗，保持在其他窗口上方";
         }
         void ApplyChanges()
         {
             Commit(tile, refreshManager: false);
             Update();
         }
-        var title = Heading(tile.Timer ? "clock" : "tasks", Ink, name, caption);
-        var actions = RowOf(5);
-        if (count > 1)
-            actions.Children.Add(IconBtn("trash", "移除" + name, () =>
-            {
-                App.Store.Delete(Bucket, tile.Id);
-                _items.Remove(tile);
-                tile.Visible = false;
-                Apply(tile);
-                RefreshManager();
-            }, Muted, 15));
-        actions.Children.Add(IconBtn("plus", "添加同类组件", () => Duplicate(tile), Tint, 15));
-        actions.Children.Add(Switch(name, tile.Visible, enabled => { tile.Visible = enabled; ApplyChanges(); }));
+        var enabled = ControlGlass.Toggle(name + " " + mode, tile.Visible, on => { tile.Visible = on; ApplyChanges(); });
         var layout = new List<FrameworkElement>
         {
-            FieldGroup("显示方式", Picker(["悬浮置顶", "桌面贴纸"], tile.Sticky ? 1 : 0, "显示方式", i =>
-                { tile.Sticky = i == 1; ApplyChanges(); })),
-            FieldGroup("尺寸", Picker(["小号", "中号"], tile.Wide ? 1 : 0, "组件尺寸", i =>
+            FieldGroup("尺寸", Picker(["小号", "中号"], tile.Wide ? 1 : 0, mode + "尺寸", i =>
                 { tile.Wide = i == 1; tile.Fold = ""; ApplyChanges(); }))
         };
         if (!tile.Timer)
-            layout.Add(FieldGroup("内容", Picker(["待办事项", "仅重要"], tile.Star ? 1 : 0, "待办筛选", i =>
+            layout.Add(FieldGroup("内容", Picker(["待办事项", "仅重要"], tile.Star ? 1 : 0, mode + "待办筛选", i =>
                 { tile.Star = i == 1; ApplyChanges(); })));
         details.Children.Add(ChoiceGrid(layout));
         var tuck = new CheckBox { IsChecked = tile.Tuck, Content = "靠边半隐藏", MinWidth = 0, FontSize = 13, Foreground = BrushOf(Ink) };
@@ -314,17 +358,18 @@ internal sealed class WidgetKit : IDisposable
         }
         details.Children.Add(Split(tuck, Btn("找回位置", () =>
         {
-            var reset = NewItem(tile.Timer, number - 1);
+            var reset = NewItem(tile.Timer, index);
+            if (tile.GroupId != null) reset = OtherPlacement(reset);
             tile.Fold = ""; tile.Screen = ""; tile.X = reset.X; tile.Y = reset.Y;
             ApplyChanges();
         }, null, false, true)));
         Update();
-        return Card(Col(12, Split(title, actions), details), 15);
+        return Col(8, Rule(), Split(Col(3, Txt(mode, 14, Ink, true), caption), enabled), details);
     }
 
     private FrameworkElement AppearancePanel()
     {
-        var title = Heading("spark", Ink, "玻璃效果", Txt("应用于所有桌面组件", 12, Muted));
+        var title = Heading("spark", Ink, "玻璃效果", Txt("应用于桌面贴纸", 12, Muted));
         var ink = Picker(["统一白字", "统一黑字", "自动字色"],
             Style.Ink == "dark" ? 1 : Style.Ink == "auto" ? 2 : 0, "组件字色", i =>
             {
@@ -340,11 +385,11 @@ internal sealed class WidgetKit : IDisposable
             settings.Children.Add(Dial("高光", Style.Shine, v => Style.Shine = v));
             settings.Children.Add(Dial("模糊", Style.Frost, v => Style.Frost = v));
             settings.Children.Add(Split(
-                Txt("桌面贴纸可用本机壁纸折射，悬浮窗使用系统亚克力。", 12, Muted, wrap: true),
+                Txt("根据本机壁纸计算折射，无法读取时使用明暗主题玻璃。", 12, Muted, wrap: true),
                 Btn("恢复默认", () =>
                 {
                     Style = new();
-                    ink.SelectedIndex = 0;
+                    ink.SelectedIndex = 2;
                     SaveAppearance();
                     LoadDials();
                 }, null, false, true)));
@@ -363,7 +408,7 @@ internal sealed class WidgetKit : IDisposable
         Expand();
         var details = Col(8, Rule(), disclosure, settings);
         void Update() => details.Visibility = ink.Visibility = Style.Glass ? Visibility.Visible : Visibility.Collapsed;
-        var toggle = Switch("玻璃效果", Style.Glass, on => { Style.Glass = on; SaveAppearance(); Update(); });
+        var toggle = ControlGlass.Toggle("玻璃效果", Style.Glass, on => { Style.Glass = on; SaveAppearance(); Update(); });
         Update();
         return Card(Col(10, Split(title, RowOf(12, ink, toggle)), details), 15);
     }
@@ -445,57 +490,6 @@ internal sealed class WidgetKit : IDisposable
             selected(index);
         };
         return picker;
-    }
-
-    private static FrameworkElement Switch(string name, bool value, Action<bool> changed)
-    {
-        var highContrast = new global::Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
-        var knob = new Border
-        {
-            Width = 18, Height = 18, CornerRadius = new(9), Background = BrushOf("FFFFFF"),
-            BorderThickness = new(1), BorderBrush = BrushOf("000000", 20),
-            HorizontalAlignment = HorizontalAlignment.Left
-        };
-        var track = new Border { Width = 40, Height = 23, CornerRadius = new(12), Padding = new(2.5), Child = knob };
-        var toggle = new Microsoft.UI.Xaml.Controls.Primitives.ToggleButton
-        {
-            Content = highContrast ? null : track, IsChecked = value, Padding = new(0), BorderThickness = new(0),
-            MinWidth = 0, MinHeight = 0, Width = 44, Height = 32, CornerRadius = new(16),
-            FocusVisualPrimaryBrush = BrushOf(Ink, 192), FocusVisualSecondaryBrush = BrushOf(Ink, 0),
-            FocusVisualPrimaryThickness = new(1), FocusVisualMargin = new(1)
-        };
-        AutomationProperties.SetName(toggle, name);
-        void Update(bool animated)
-        {
-            bool on = toggle.IsChecked == true;
-            if (highContrast) { toggle.Content = on ? "开" : "关"; return; }
-            track.Background = on ? BrushOf(Night ? "EAEAEA" : "333333") : BrushOf(Night ? "606060" : "CFCFCF");
-            knob.Background = BrushOf(on && Night ? "292929" : "FFFFFF");
-            var target = new System.Numerics.Vector3(on ? 17 : 0, 0, 0);
-            if (!animated || !new global::Windows.UI.ViewManagement.UISettings().AnimationsEnabled)
-            {
-                knob.Translation = target;
-                return;
-            }
-            var compositor = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(track).Compositor;
-            var animation = compositor.CreateVector3KeyFrameAnimation();
-            animation.Target = nameof(UIElement.Translation);
-            animation.Duration = TimeSpan.FromMilliseconds(165);
-            animation.InsertKeyFrame(1, target, compositor.CreateCubicBezierEasingFunction(new(.16f, .82f), new(.25f, 1)));
-            knob.StartAnimation(animation);
-        }
-        if (!highContrast)
-        {
-            var clear = BrushOf(Paper, 0);
-            toggle.Background = clear;
-            foreach (var state in new[] { "PointerOver", "Pressed", "Checked", "CheckedPointerOver", "CheckedPressed" })
-                toggle.Resources["ToggleButtonBackground" + state] = clear;
-        }
-        Update(false);
-        toggle.Checked += Changed;
-        toggle.Unchecked += Changed;
-        void Changed(object sender, RoutedEventArgs e) { Update(true); changed(toggle.IsChecked == true); }
-        return toggle;
     }
 
     public void Dispose()

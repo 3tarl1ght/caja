@@ -3,7 +3,18 @@ namespace Caja.Windows;
 
 internal record Preferences(bool Dark, string[] Order, string[] Hidden, string[] Cards)
 {
-    public static Preferences Default => new(false, ["focus", "star", "tasks", "favorites", "reports", "transfer"], [], ["chart", "focus", "tasks", "recent"]);
+    private static readonly string[] LegacyOrder = ["focus", "star", "tasks", "favorites", "reports", "transfer"];
+    public static Preferences Default => new(false, ["tasks", "focus", "star", "favorites", "reports", "transfer"], [], ["chart", "focus", "tasks"]);
+
+    public Preferences UpdateDefaults()
+    {
+        var cards = Cards.Where(key => key != "recent").ToArray();
+        return this with
+        {
+            Order = Order.SequenceEqual(LegacyOrder) ? Default.Order : Order,
+            Cards = cards.Length == 0 ? Default.Cards : cards
+        };
+    }
 }
 
 internal sealed class AppServices
@@ -35,7 +46,10 @@ internal sealed class AppServices
         Timer = new(Store);
         daily = new(Store);
         Tasks = Store.List<TodoItem>("tasks");
-        Preferences = Store.Get<Preferences>("ui", "desktop") ?? Preferences.Default;
+        var saved = Store.Get<Preferences>("ui", "desktop");
+        Preferences = saved?.UpdateDefaults() ?? Preferences.Default;
+        if (saved != null && (!saved.Order.SequenceEqual(Preferences.Order) || !saved.Cards.SequenceEqual(Preferences.Cards)))
+            Store.Put("ui", "desktop", Preferences);
         Date = Timer.Active?.Plan.Date ?? Today;
         Plan = Load(Date); Schedule = Planner.Compute(Plan);
         Store.Committed += c =>

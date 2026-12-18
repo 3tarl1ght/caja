@@ -324,6 +324,20 @@ try {
     $handle=[IntPtr]$root.Current.NativeWindowHandle
     $null=Need-Custom '工作台' 'Button'
     Start-Sleep -Milliseconds 550
+    Run-CustomTest '00-home-default-navigation' {
+        $previous=[double]::NegativeInfinity
+        foreach($module in 'home','tasks','focus','star'){
+            $entry=Need-Custom -Role 'Button' -Id "Navigation-$module"
+            $top=$entry.Current.BoundingRectangle.Top
+            if($top -le $previous){throw "Unexpected default position of $module"}
+            $previous=$top
+        }
+        if(Find-Custom '近期动态'){throw 'Retired recent activity card is still visible'}
+        Press-Custom '自定义'
+        $null=Need-Custom '趋势图' 'CheckBox'
+        if(Find-Custom '近期动态'){throw 'Retired card is still configurable'}
+        Press-Custom '取消'
+    }
     Run-CustomTest '01-widget-library' {
         $entry=Need-Custom '桌面组件' 'Button'
         $settings=Need-Custom '设置' 'Button'
@@ -332,22 +346,46 @@ try {
         if($a.Top -ge $b.Top -or [Math]::Abs($a.Left-$b.Left) -gt 12){throw 'Not a bottom sidebar entry'}
         Use-Custom $entry
         $null=Need-Custom '完成' 'Button'
-        $null=Need-Custom '番茄钟' 'CheckBox|Button'
+        $null=Need-Custom '番茄钟 桌面贴纸' 'CheckBox|Button'
+        $null=Need-Custom '番茄钟 悬浮置顶' 'CheckBox|Button'
         Save-Custom '01-widget-library'
         Press-Custom '完成'
         $null=Wait-Custom { !(Find-Custom '完成' 'Button') -and (Find-Custom '新建待办' 'Button') } 'library closed'
         if((Need-Custom '工作台' 'Button').Current.ItemStatus -ne '已选择'){throw 'Opening widgets changed active page'}
+    }
+    Run-CustomTest '01a-widget-placements-coexist' {
+        Press-Custom '桌面组件'
+        $sticker=Need-Custom '番茄钟 桌面贴纸' 'CheckBox|Button'
+        $floating=Need-Custom '番茄钟 悬浮置顶' 'CheckBox|Button'
+        Use-Custom $sticker 'toggle'
+        Use-Custom $floating 'toggle'
+        function Find-WidgetWindows {
+            @(Get-CustomRoots | Where-Object {$_.Current.Name -like 'Caja * 番茄钟 *'})
+        }
+        $null=Wait-Custom { @(Find-WidgetWindows).Count -eq 2 } 'two separate timer windows'
+        $null=Need-Custom '当前阶段进度' 'ProgressBar'
+        Use-Custom $sticker 'toggle'
+        $null=Wait-Custom { $remaining=@(Find-WidgetWindows); $remaining.Count -eq 1 -and $remaining[0].Current.Name -like '*悬浮置顶' } 'independent floating timer'
+        Use-Custom $floating 'toggle'
+        $null=Wait-Custom { @(Find-WidgetWindows).Count -eq 0 } 'both timer windows hidden'
+        Press-Custom '完成'
     }
     Run-CustomTest '01b-modal-picker-esc' {
         Press-Custom '桌面组件'
         $null=Need-Custom '完成' 'Button'
         $ink=Need-Custom '组件字色' 'ComboBox'
         $originalInk=(Get-CustomPattern $ink $valuePattern).Current.Value
+        if ($originalInk -ne '自动字色'){throw "Unexpected default widget ink: $originalInk"}
         Use-Custom $ink 'expand'
-        $lastInk=Need-Custom '自动字色' 'Button'
-        Confirm-CustomFocus $lastInk
+        # The trigger keeps the selected value as its accessible name even
+        # when collapsed. Only the flyout contains the unselected options.
+        $option=Need-Custom '统一黑字' 'Button'
+        Confirm-CustomFocus $option
         Save-Custom '01b-widget-ink-options'
-        Escape-Custom { !(Find-Custom '自动字色' 'Button') -and (Find-Custom '完成' 'Button') } 'nested flyout only'
+        Escape-Custom {
+            (Get-CustomPattern $ink $expand).Current.ExpandCollapseState -eq 'Collapsed' -and
+            !(Find-Custom '统一黑字' 'Button') -and (Find-Custom '完成' 'Button')
+        } 'nested flyout only'
         $ink=Need-Custom '组件字色' 'ComboBox'
         if((Get-CustomPattern $ink $valuePattern).Current.Value -ne $originalInk){throw 'Esc changed the picker value'}
         Use-Custom $ink 'expand'
@@ -398,6 +436,21 @@ try {
         $return=Describe-Custom (Need-Custom '新内容保留时长')
         if($after -match '6\s*小时' -and $return -notmatch '6\s*小时'){throw 'Retention selection did not persist across navigation'}
     }
+    Run-CustomTest '04b-schedule-dropdown-width' {
+        Nav-Custom '专注计划'
+        Press-Custom '安排时间'
+        $picker=Need-Custom '安排模式' 'ComboBox'
+        $field=$picker.Current.BoundingRectangle
+        Use-Custom $picker 'expand'
+        $option=(Need-Custom '全天分段' 'Button').Current.BoundingRectangle
+        $inset=($field.Width-$option.Width)/2
+        if ($inset -lt 0 -or $inset -gt 18) {
+            throw "Schedule dropdown is not aligned with its field ($field vs $option)"
+        }
+        Save-Custom '04b-schedule-dropdown-expanded'
+        Escape-Custom { !(Find-Custom '全天分段' 'Button') -and (Find-Custom '取消' 'Button') } 'schedule dropdown dismissed'
+        Press-Custom '取消'
+    }
     Run-CustomTest '05-report-date' {
         Nav-Custom '周报记录'
         $picker=Need-Custom '选择报告所在日期'
@@ -433,9 +486,11 @@ try {
         $theme=Wait-Custom {Read-ThemeSwitch} 'theme toggle'
         Save-Custom '06-settings-light';$light=$script:brightness
         Use-Custom $theme 'toggle'
-        Start-Sleep -Milliseconds 320
-        Save-Custom '06-settings-dark';$dark=$script:brightness
-        if ($light-$dark -lt 50){throw "Theme did not darken: $light -> $dark"}
+        $null=Wait-Custom {
+            Save-Custom '06-settings-dark'
+            $light-$script:brightness -ge 50
+        } 'dark theme rendered'
+        $dark=$script:brightness
         Press-Custom '管理组件库'
         $null=Need-Custom '完成' 'Button'
         Save-Custom '06-widget-library-dark'
@@ -448,9 +503,10 @@ try {
         }
         Escape-Custom { !(Find-Custom '完成' 'Button') -and (Find-Custom '管理组件库' 'Button') } 'dark widget library'
         Use-Custom (Wait-Custom {Read-ThemeSwitch} 'theme toggle') 'toggle'
-        Start-Sleep -Milliseconds 310
-        Save-Custom '06-theme-restored'
-        if([Math]::Abs($script:brightness-$light) -gt 16){throw 'Failed restoring light theme'}
+        $null=Wait-Custom {
+            Save-Custom '06-theme-restored'
+            [Math]::Abs($script:brightness-$light) -le 16
+        } 'restored light theme rendered'
         Write-Host "Settings mean luminance: light $light, dark $dark, restored $script:brightness"
     }
     if($errorsFound.Count){throw ("UI checks failed: "+($errorsFound -join ' / '))}

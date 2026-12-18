@@ -20,6 +20,9 @@ internal sealed partial class WidgetWindow : Window
     private readonly WidgetKit _kit;
     private readonly nint _handle;
     private readonly OverlappedPresenter _presenter;
+    private readonly bool _customCorners;
+    private int Radius => !_customCorners ? 8 : Spec.Fold != "" ? 17 : Spec.Sticky ? 25 : 20;
+    private int ShadowInset => _customCorners && Spec.Sticky && Spec.Fold == "" ? 16 : 0;
     private readonly Grid _root = new() { Background = new SolidColorBrush(Colors.Transparent) };
     private readonly Grid _face = new();
     private readonly Image _image = new() { Stretch = Stretch.Fill, IsHitTestVisible = false };
@@ -41,18 +44,22 @@ internal sealed partial class WidgetWindow : Window
         _handle = WinRT.Interop.WindowNative.GetWindowHandle(this);
         _presenter = (OverlappedPresenter)AppWindow.Presenter;
         _presenter.IsResizable = _presenter.IsMaximizable = _presenter.IsMinimizable = false;
-        _presenter.SetBorderAndTitleBar(false, false);
+        _presenter.SetBorderAndTitleBar(true, false);
         _presenter.PreferredMinimumWidth = 1;
         _presenter.PreferredMinimumHeight = 1;
-        TileDesktop.RemoveFrame(_handle);
+        WindowCorners.Apply(_handle, hideBorder: true);
         AppWindow.IsShownInSwitchers = false;
         _root.Children.Add(_image);
         _root.Children.Add(_tint);
         _root.Children.Add(_face);
         _root.Children.Add(_reflection);
-        // WinUI may keep the invisible HWND wider than an edge handle. Left-align
-        // the content with the clipped region so the entire handle stays usable.
         Content = new Grid { Children = { _root } };
+        _customCorners = WindowFrame.TryUseClearBackdrop(this, _handle, resizable: false);
+        if (_customCorners)
+        {
+            _presenter.SetBorderAndTitleBar(false, false);
+            WindowCorners.UseCustomContour(_handle, true);
+        }
         _root.PointerPressed += StartDrag;
         _root.PointerMoved += Drag;
         _root.PointerReleased += EndDrag;
@@ -81,23 +88,37 @@ internal sealed partial class WidgetWindow : Window
 
     internal void Rebuild()
     {
-        Title = "Caja · " + Spec.Name;
+        Title = "Caja · " + Spec.Name + (Spec.Sticky ? " · 桌面贴纸" : " · 悬浮置顶");
         _presenter.IsAlwaysOnTop = !Spec.Sticky;
         BuildFace();
         Restore();
+    }
+
+    // The stored position and the wallpaper sample always refer to the glass,
+    // including when the surrounding shadow extends beyond the desktop edge.
+    private RectInt32 WindowBounds(TileMonitor screen)
+    {
+        var tile = screen.Bounds(Spec);
+        if (ShadowInset == 0) return tile;
+        int pad = screen.Pixels(ShadowInset);
+        return new(tile.X - pad, tile.Y - pad, tile.Width + pad * 2, tile.Height + pad * 2);
     }
 
     internal void Restore()
     {
         if (_closed || _moving) return;
         var screen = _kit.MonitorOf(Spec);
-        var bounds = screen.Bounds(Spec);
-        _root.HorizontalAlignment = Spec.Fold == "" ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
-        _root.Width = Spec.Fold == "" ? double.NaN : Spec.Size.Width;
-        AppWindow.MoveAndResize(bounds);
-        int radius = Spec.Fold == "" ? 25 : 17;
-        TileDesktop.Clip(_handle, bounds, screen.Pixels(radius));
-        _reflection.CornerRadius = new CornerRadius(radius);
+        if (_customCorners)
+        {
+            _root.CornerRadius = new(Radius);
+            _root.Margin = new(ShadowInset);
+            _root.Shadow = ShadowInset > 0 ? new ThemeShadow() : null;
+            _root.Translation = new(0, 0, ShadowInset > 0 ? 18 : 0);
+            // Some Windows builds still apply a minimum HWND width.
+            _root.Width = Spec.Fold == "" ? double.NaN : Spec.Size.Width;
+            _root.HorizontalAlignment = Spec.Fold == "" ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
+        }
+        AppWindow.MoveAndResize(WindowBounds(screen));
         UpdateMaterial();
         LowerSticker();
     }
@@ -108,7 +129,7 @@ internal sealed partial class WidgetWindow : Window
     {
         if (args.Pointer.PointerDeviceType == Microsoft.UI.Input.PointerDeviceType.Mouse &&
             GetCursorPos(out var cursor)) return cursor;
-        var local = args.GetCurrentPoint(_root).Position;
+        var local = args.GetCurrentPoint((Grid)Content).Position;
         double scale = _root.XamlRoot.RasterizationScale;
         var origin = AppWindow.Position;
         return new PointInt32(origin.X + (int)(local.X * scale), origin.Y + (int)(local.Y * scale));
@@ -122,8 +143,9 @@ internal sealed partial class WidgetWindow : Window
         if (!_root.CapturePointer(args.Pointer)) return;
         _pointer = args.Pointer.PointerId;
         _start = CursorAt(args);
-        _grabX = (_start.X - AppWindow.Position.X) / (double)Math.Max(1, AppWindow.Size.Width);
-        _grabY = (_start.Y - AppWindow.Position.Y) / (double)Math.Max(1, AppWindow.Size.Height);
+        var tile = _kit.MonitorOf(Spec).Bounds(Spec);
+        _grabX = (_start.X - tile.X) / (double)tile.Width;
+        _grabY = (_start.Y - tile.Y) / (double)tile.Height;
         args.Handled = true;
     }
 
@@ -138,14 +160,10 @@ internal sealed partial class WidgetWindow : Window
         int x = cursor.X - (int)Math.Round(screen.Pixels(w) * _grabX);
         int y = cursor.Y - (int)Math.Round(screen.Pixels(h) * _grabY);
         screen.Place(Spec, x, y, false);
-        var rect = screen.Bounds(Spec);
+        var rect = WindowBounds(screen);
         if (rect.Width == AppWindow.Size.Width && rect.Height == AppWindow.Size.Height)
             AppWindow.Move(new PointInt32(rect.X, rect.Y));
-        else
-        {
-            AppWindow.MoveAndResize(rect);
-            TileDesktop.Clip(_handle, rect, screen.Pixels(25));
-        }
+        else AppWindow.MoveAndResize(rect);
         args.Handled = true;
     }
 
@@ -156,8 +174,9 @@ internal sealed partial class WidgetWindow : Window
         _root.ReleasePointerCapture(args.Pointer);
         if (!_moving || _closed) return;
         _moving = false;
-        var pos = AppWindow.Position;
-        _kit.MonitorOf(Spec).Place(Spec, pos.X, pos.Y, true);
+        var screen = _kit.MonitorOf(Spec);
+        var tile = screen.Bounds(Spec);
+        screen.Place(Spec, tile.X, tile.Y, true);
         if (Spec.Fold != "") _kit.Commit(Spec);
         else { _kit.Remember(Spec); Restore(); }
     }
@@ -166,8 +185,9 @@ internal sealed partial class WidgetWindow : Window
     {
         if (_closed) return;
         args.Handled = true;
-        if (!args.TryGetPosition(_root, out var at))
-            at = new Point(_root.ActualWidth / 2, _root.ActualHeight / 2);
+        var host = (Grid)Content;
+        if (!args.TryGetPosition(host, out var at))
+            at = new Point(host.ActualWidth / 2, host.ActualHeight / 2);
         var origin = AppWindow.Position;
         double scale = _root.XamlRoot.RasterizationScale;
         var anchor = new PointInt32(origin.X + (int)(at.X * scale), origin.Y + (int)(at.Y * scale));
@@ -199,7 +219,7 @@ internal sealed partial class WidgetWindow : Window
         }
         menu.Add(null);
         menu.Add(new(Spec.Wide ? "改为小号" : "改为中号", "widgets", () => Change(() => { Spec.Wide = !Spec.Wide; Spec.Fold = ""; })));
-        menu.Add(new(Spec.Sticky ? "切换为悬浮置顶" : "切换为桌面贴纸", "laptop", () => Change(() => Spec.Sticky = !Spec.Sticky)));
+        menu.Add(new(Spec.Sticky ? "同时显示悬浮窗" : "同时显示桌面贴纸", "laptop", () => _kit.ShowOtherPlacement(Spec)));
         menu.Add(new(Spec.Tuck ? "关闭靠边半隐藏" : "开启靠边半隐藏", "left", () => Change(() => { Spec.Tuck = !Spec.Tuck; Spec.Fold = ""; })));
         menu.Add(null);
         menu.Add(new("添加同类组件", "copy", () => _kit.Duplicate(Spec)));
@@ -214,7 +234,7 @@ internal sealed partial class WidgetWindow : Window
         if (_closed) return;
         int version = ++_generation;
         _highContrast = _accessibility.HighContrast;
-        var style = _kit.Style with { };
+        var style = Spec.Sticky ? _kit.Style with { } : new WidgetAppearance();
         bool glass = style.Glass && !_highContrast;
         bool white = glass && style.Ink != "auto" ? style.Ink != "dark" : App.Dark;
         var texture = glass && Spec.Sticky ? _kit.Wallpaper : null;
@@ -223,12 +243,13 @@ internal sealed partial class WidgetWindow : Window
             var screen = _kit.MonitorOf(Spec);
             var rect = screen.Bounds(Spec);
             var (width, height) = Spec.Size;
+            var radius = Radius;
             try
             {
                 // Coalesce dial changes. Never sample other windows, even while dragging.
                 await Task.Delay(50);
                 if (_closed || _generation != version) return;
-                var result = await Task.Run(() => texture.Render(screen, rect, width, height, style));
+                var result = await Task.Run(() => texture.Render(screen, rect, width, height, radius, style));
                 if (_closed || _generation != version) return;
                 var bitmap = new WriteableBitmap(result.Width, result.Height);
                 using (var stream = bitmap.PixelBuffer.AsStream()) stream.Write(result.Data);
@@ -246,24 +267,30 @@ internal sealed partial class WidgetWindow : Window
         if (texture == null) _image.Source = null;
         _ink.Color = white ? Colors.White : Colors.Black;
         ((Grid)Content).RequestedTheme = white ? ElementTheme.Dark : ElementTheme.Light;
-        bool acrylic = glass && texture == null && DesktopAcrylicController.IsSupported();
-        if (!acrylic) SystemBackdrop = null;
-        else if (SystemBackdrop == null)
+        // A window-wide acrylic would fill the transparent cutouts. On custom
+        // frames all color, highlights and content live inside the same clip.
+        bool acrylic = !_customCorners && glass && texture == null && DesktopAcrylicController.IsSupported();
+        if (!acrylic && !_customCorners) SystemBackdrop = null;
+        else if (acrylic && SystemBackdrop == null)
         {
             try { SystemBackdrop = new DesktopAcrylicBackdrop(); }
             catch (COMException) { acrylic = false; }
         }
-        var tint = white ? Colors.Black : Colors.White;
+        var tint = glass && texture == null ? Rgb(white ? "242731" : "E0E6F0") : white ? Colors.Black : Colors.White;
         tint.A = texture != null ? (byte)0 : acrylic
-            ? (byte)Math.Clamp(48 + style.Frost * .27, 48, 105) : (byte)255;
-        _tint.Background = new SolidColorBrush(tint);
-        // The wallpaper shader already contains its own corner reflections. An
-        // acrylic surface gets a diffused patch only, never a second perimeter.
-        _reflection.Background = glass && texture == null && style.Shine > 0
-            ? AcrylicLight(style.Shine / 100.0) : null;
+            ? (byte)Math.Clamp(48 + style.Frost * .27, 48, 105)
+            : glass && _customCorners ? (byte)(Spec.Sticky ? 172 + style.Frost * .36 : 222) : (byte)255;
+        _tint.Background = new SolidColorBrush(_highContrast ? new UISettings().GetColorValue(UIColorType.Background) : tint);
+        if (_highContrast) _ink.Color = new UISettings().GetColorValue(UIColorType.Foreground);
+        // Only add a rim to surfaces without the wallpaper shader.
+        var light = glass && texture == null && style.Shine > 0 ? style.Shine / 100.0 : 0;
+        _reflection.CornerRadius = new(Radius);
+        _reflection.BorderThickness = new(light > 0 ? 1 : 0);
+        _reflection.BorderBrush = light > 0 ? AcrylicLight(light, true) : null;
+        _reflection.Background = light > 0 ? AcrylicLight(light, false) : null;
     }
 
-    private static LinearGradientBrush AcrylicLight(double intensity)
+    private static LinearGradientBrush AcrylicLight(double intensity, bool edge)
     {
         var rim = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
         void Stop(double offset, double alpha) => rim.GradientStops.Add(new GradientStop
@@ -271,8 +298,15 @@ internal sealed partial class WidgetWindow : Window
             Offset = offset,
             Color = Color.FromArgb((byte)Math.Clamp(alpha * intensity, 0, 255), 255, 255, 255)
         });
-        Stop(0, 28); Stop(.075, 12); Stop(.22, 0);
-        Stop(.86, 0); Stop(.965, 5); Stop(1, 10);
+        if (edge)
+        {
+            Stop(0, 175); Stop(.33, 42); Stop(.62, 8); Stop(1, 108);
+        }
+        else
+        {
+            Stop(0, 82); Stop(.12, 32); Stop(.52, 0);
+            Stop(.85, 4); Stop(1, 32);
+        }
         return rim;
     }
 }

@@ -65,11 +65,11 @@ internal sealed class TileWallpaper(int imageWidth, int imageHeight, byte[] pixe
         }
     }
 
-    internal Surface Render(TileMonitor monitor, RectInt32 bounds, int width, int height, WidgetAppearance style)
+    internal Surface Render(TileMonitor monitor, RectInt32 bounds, int width, int height, int cornerRadius, WidgetAppearance style)
     {
         // Approximate the system's centered Fill placement, including negative monitor coordinates.
         var screen = monitor.Screen;
-        double scale = Math.Min(monitor.Scale, 1.5);
+        double scale = Math.Min(monitor.Scale, 2);
         int w = (int)Math.Round(width * scale), h = (int)Math.Round(height * scale);
         double fit = Math.Max(screen.Width / (double)imageWidth, screen.Height / (double)imageHeight);
         double left = imageWidth * .5 + (bounds.X - screen.X - screen.Width * .5) / fit;
@@ -96,12 +96,11 @@ internal sealed class TileWallpaper(int imageWidth, int imageHeight, byte[] pixe
         var soft = Blur(sharp, w, h, (int)Math.Round(3.9 * frost * scale), 3);
         var output = new byte[source.Length];
 
-        // The 25-DIP corner, 11-DIP bezel, 16-DIP peak shift, 1.055x zoom and
-        // 0.55 channel spread correspond to the approved widget material.
+        // The optical rim and the window clip share one radius in DIPs.
         double strength = Math.Clamp(style.Refraction * .01, 0, 1.8);
         double spread = Math.Clamp(style.Dispersion * .0055, 0, 1);
         double shine = Math.Clamp(style.Shine * .01, 0, 1.8);
-        double radius = (height < 100 ? 17 : 25) * scale;
+        double radius = cornerRadius * scale;
         double zoom = 1 - 1 / (1 + .055 * strength);
         double shade = white ? Math.Clamp(.09 + (average - 93) * .0029, .09, .56)
                              : Math.Clamp(.07 + (170 - average) * .0027, .07, .53);
@@ -113,7 +112,7 @@ internal sealed class TileWallpaper(int imageWidth, int imageHeight, byte[] pixe
                 double dy = py - Math.Clamp(py, radius, h - radius);
                 double distance = Math.Sqrt(dx * dx + dy * dy);
                 double depth = (radius - distance) / scale;
-                double bezel = Math.Clamp(1 - depth / 11, 0, 1);
+                double bezel = Math.Clamp(1 - depth / Math.Min(11, cornerRadius), 0, 1);
                 double nx = distance > 0 ? dx / distance : 0, ny = distance > 0 ? dy / distance : 0;
                 double bend = 16 * scale * strength * bezel * bezel;
                 // Grazing reflections follow the surface normal. The key light
@@ -126,8 +125,11 @@ internal sealed class TileWallpaper(int imageWidth, int imageHeight, byte[] pixe
                     double key = Math.Max(0, facing) * (1 - travel);
                     double bounce = Math.Max(0, -facing) * travel;
                     double glint = Math.Pow(Math.Abs(facing), 10);
-                    double lip = Math.Exp(-depth * depth * 1.35);
-                    light = shine * ((.40 * key + .22 * bounce + .19 * glint) * lip
+                    // Center the highlight on the first visible pixel. A peak
+                    // on the mathematical boundary disappears at 100% scale.
+                    double edge = depth - .5 / scale;
+                    double lip = Math.Exp(-edge * edge * 1.35);
+                    light = shine * ((.48 * key + .25 * bounce + .19 * glint + .036) * lip
                         + (.07 * key + .04 * bounce) * bezel * bezel);
                     double inside = (depth - 2.4) / 2.1;
                     shadow = shine * (.035 + .10 * bounce + .04 * key) * Math.Exp(-inside * inside);

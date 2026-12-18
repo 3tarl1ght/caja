@@ -8,11 +8,11 @@ internal sealed partial class MainWindow
     FrameworkElement SettingsPage()
     {
         var prefs = app.Preferences;
-        var theme = new ToggleSwitch { IsOn = app.Dark, OnContent = "深色", OffContent = "浅色", MinWidth = 98 };
-        theme.Toggled += (_, _) => app.Configure(prefs with { Dark = theme.IsOn });
+        var theme = ControlGlass.Toggle("切换深色模式", app.Dark,
+            enabled => app.Configure(app.Preferences with { Dark = enabled }), "深色", "浅色");
         var appearance = Card(Col(12, Split(Txt("外观", 18, Ink, true), theme), Rule(),
             Split(Txt("桌面组件", 15, Ink, true), Btn("管理组件库", () => widgets?.ShowManager(), "widgets")),
-            Txt("可以分别添加多个待办和番茄钟，组件共用一套外观。", 13, Muted, false, true)));
+            Txt("待办和番茄钟可分别开启桌面贴纸和悬浮置顶。", 13, Muted, false, true)));
         var navigation = Col(6, Split(Txt("侧边栏", 18, Ink, true), Btn("恢复默认", () => app.Configure(prefs with { Order = Preferences.Default.Order, Hidden = [] }), null, false, true)));
         navigation.Children.Add(Txt("取消勾选仅隐藏入口，已有数据仍会保留。", 13, Muted, false, true));
         foreach (string key in prefs.Order)
@@ -42,7 +42,7 @@ internal sealed partial class MainWindow
             backup.Children.Add(Split(choices, Btn("还原", () => Restore(files[choices.SelectedIndex]))));
         }
         backup.Children.Add(Btn("打开资料目录", OpenFolder, "folder", false, true));
-        var about = Card(Col(10, RowOf(8, IconKit.Mark(32), Txt("Caja   0.2.6   ·   Windows 离线版", 15, Ink, true)),
+        var about = Card(Col(10, RowOf(8, IconKit.Mark(32), Txt("Caja   0.2.7   ·   Windows 离线版", 15, Ink, true)),
             Txt("无需账号，所有资料保存在这台电脑。有桌面组件或正在计时时，关闭主窗口会收进系统托盘。右键托盘图标可完全退出。", 13, Muted, false, true),
             Txt("官方安装包限个人非商业使用。", 12, Muted)));
         var left = Col(16, appearance, Card(navigation)); var right = Col(16, ai, Card(backup), about);

@@ -15,7 +15,17 @@ internal static class EditKit
             edit.CornerRadius = new(11);
             edit.Resources["TextControlBorderBrush"] = edit.BorderBrush;
             edit.Resources["TextControlBorderBrushPointerOver"] = BrushOf(Ink, 75);
-            edit.Resources["TextControlBorderBrushFocused"] = BrushOf(Ink, 183);
+            if (!new global::Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+            {
+                edit.Resources["TextControlBorderBrushFocused"] = BrushOf(Accent);
+                edit.Resources["TextControlBackgroundFocused"] = BrushOf(Night ? "283444" : "F3F8FF");
+            }
+        }
+        if (!new global::Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        {
+            var selection = BrushOf(Night ? "375E8E" : "9AC8FF");
+            if (edit is TextBox text) text.SelectionHighlightColor = selection;
+            if (edit is PasswordBox password) password.SelectionHighlightColor = selection;
         }
         edit.MinHeight = Math.Max(edit.MinHeight, 33);
         edit.Loaded += ApplyButtons;
@@ -81,7 +91,7 @@ internal static class EditKit
             clear.Content = Glyph("close", 10, Muted); clear.Width = clear.Height = 22;
             clear.VerticalAlignment = VerticalAlignment.Center;
             clear.Padding = new(0); clear.Margin = new(0, 0, 6, 0); clear.CornerRadius = new(11);
-            clear.Background = ControlGlass.Quiet();
+            ControlGlass.Attach(clear, atRest: true);
             AutomationProperties.SetName(clear, "清空输入");
         }
         if (part.FindName("RevealButton") is Button reveal)
@@ -89,7 +99,8 @@ internal static class EditKit
             reveal.Style = (Style)Application.Current.Resources["CajaAction"];
             reveal.Content = Txt("按住查看", 11, Tint);
             reveal.Padding = new(7, 4, 7, 4); reveal.Margin = new(0, 3, 4, 3);
-            reveal.Width = 62; reveal.CornerRadius = new(12); reveal.Background = ControlGlass.Quiet();
+            reveal.Width = 62; reveal.CornerRadius = new(12);
+            ControlGlass.Attach(reveal, atRest: true);
             AutomationProperties.SetName(reveal, "按住查看");
         }
     }

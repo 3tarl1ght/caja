@@ -61,7 +61,7 @@ internal abstract partial class CajaPicker : UserControl
     {
         bool highlight = IsOpen || trigger.FocusState == FocusState.Keyboard ||
             Editor is { FocusState: not FocusState.Unfocused };
-        edge.BorderBrush = highlight ? BrushOf(Ink, 183) : BrushOf(Ink, 32);
+        edge.BorderBrush = highlight ? BrushOf(Accent) : BrushOf(Ink, 32);
     }
     public string Header
     {
@@ -113,10 +113,20 @@ internal abstract partial class CajaPicker : UserControl
         style.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(1)));
         style.Setters.Add(new Setter(Control.BorderBrushProperty, BrushOf(Line)));
         style.Setters.Add(new Setter(Control.BackgroundProperty, ControlGlass.Panel()));
+        if (this is CajaChoice)
+        {
+            double width = Math.Min(edge.ActualWidth, Math.Max(1, XamlRoot.Size.Width - 16));
+            // WinUI's stock presenter caps flyouts at 456 DIPs and adds its
+            // own scrolling surface around the content.
+            style.Setters.Add(new Setter(FrameworkElement.MaxWidthProperty, width));
+            style.Setters.Add(new Setter(ScrollViewer.HorizontalScrollModeProperty, ScrollMode.Disabled));
+            style.Setters.Add(new Setter(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Disabled));
+            body.Width = Math.Max(1, width - 2);
+        }
         var flyout = new Flyout
         {
             Content = body, FlyoutPresenterStyle = style, Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft,
-            AreOpenCloseAnimationsEnabled = false
+            AreOpenCloseAnimationsEnabled = new global::Windows.UI.ViewManagement.UISettings().AnimationsEnabled
         };
         body.PreviewKeyDown += (_, e) =>
         {
@@ -157,14 +167,15 @@ internal abstract partial class CajaPicker : UserControl
         b.BorderThickness = new(1);
         var clear = BrushOf(Ink, 0);
         b.BorderBrush = clear;
-        b.GotFocus += (_, _) => b.BorderBrush = b.FocusState == FocusState.Keyboard ? BrushOf(Ink, 192) : clear;
+        b.GotFocus += (_, _) => b.BorderBrush = b.FocusState == FocusState.Keyboard ? BrushOf(Accent) : clear;
         b.LostFocus += (_, _) => b.BorderBrush = clear;
         if (selected)
         {
-            b.Background = BrushOf(Ink, 27);
+            ControlGlass.Highlight(b);
+            b.Background = BrushOf(Accent, 30);
             AutomationProperties.SetItemStatus(b, "已选择");
         }
-        b.Resources["ButtonBackgroundPointerOver"] = selected ? BrushOf(Ink, 38) : BrushOf(Soft);
+        b.Resources["ButtonBackgroundPointerOver"] = selected ? BrushOf(Accent, 48) : BrushOf(Soft);
         b.Resources["ButtonBackgroundPressed"] = BrushOf(Hover);
         return b;
     }
@@ -289,8 +300,8 @@ internal sealed partial class CajaChoice : CajaPicker
         {
             int n = i;
             bool current = n == index;
-            var label = Txt(items[n], 13, current ? Tint : Ink, current);
-            var row = Tile(current ? Split(label, Glyph("check", 14, Tint)) : label, items[n], () =>
+            var label = Txt(items[n], 13, current ? Accent : Ink, current);
+            var row = Tile(current ? Split(label, Glyph("check", 14, Accent)) : label, items[n], () =>
             {
                 Close();
                 SelectedIndex = n;
@@ -309,9 +320,9 @@ internal sealed partial class CajaChoice : CajaPicker
             rows.Children.Add(buttons[n] = row);
         }
         var body = Scroll(rows);
-        body.Margin = new(6);
-        body.MinWidth = Math.Clamp(ActualWidth - 14, 128, 366);
-        body.MaxWidth = 366;
+        body.Padding = new(6);
+        body.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+
         body.MaxHeight = 279;
         body.IsTabStop = false;
         body.UseSystemFocusVisuals = false;

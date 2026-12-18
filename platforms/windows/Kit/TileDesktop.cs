@@ -62,11 +62,6 @@ internal static class TileDesktop
     [DllImport("user32.dll")] private static extern bool EnumDisplayMonitors(nint dc, nint rc, MonitorCallback callback, nint data);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool GetMonitorInfo(nint monitor, ref MonitorInfo info);
     [DllImport("shcore.dll")] private static extern int GetDpiForMonitor(nint monitor, int type, out uint x, out uint y);
-    [DllImport("gdi32.dll")] private static extern nint CreateRoundRectRgn(int x, int y, int right, int bottom, int w, int h);
-    [DllImport("gdi32.dll")] private static extern bool DeleteObject(nint obj);
-    [DllImport("user32.dll")] private static extern int SetWindowRgn(nint hwnd, nint region, bool redraw);
-    [DllImport("user32.dll")] private static extern uint GetDpiForWindow(nint hwnd);
-    [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(nint hwnd, uint attribute, ref uint value, int size);
     [DllImport("user32.dll")] private static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int w, int h, uint flags);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool SystemParametersInfo(uint action, uint size, StringBuilder value, uint flags);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern uint GetDriveType(string root);
@@ -101,24 +96,6 @@ internal static class TileDesktop
             var dy = y - Math.Clamp(y, s.Y, s.Y + s.Height);
             return dx * dx + dy * dy;
         });
-    }
-
-    public static void RemoveFrame(nint hwnd)
-    {
-        // Windows 11 otherwise paints its own accent line in addition to the glass rim.
-        uint noBorder = 0xfffffffe; // DWMWA_COLOR_NONE
-        DwmSetWindowAttribute(hwnd, 34 /* DWMWA_BORDER_COLOR */, ref noBorder, sizeof(uint));
-    }
-
-    public static void Clip(nint hwnd, RectInt32 size, int radius)
-    {
-        // Exclude the one-DIP native client edge plus the Win32 frame pixel;
-        // otherwise some WinUI builds draw a white line around the dark glass.
-        int inset = 1 + Math.Max(1, (int)Math.Ceiling(GetDpiForWindow(hwnd) / 96d));
-        var region = CreateRoundRectRgn(inset, inset, size.Width + 1 - inset, size.Height + 1 - inset,
-            2 * (radius - inset), 2 * (radius - inset));
-        // The OS takes ownership only after a successful call.
-        if (region != 0 && SetWindowRgn(hwnd, region, true) == 0) DeleteObject(region);
     }
 
     public static void Lower(nint hwnd) =>

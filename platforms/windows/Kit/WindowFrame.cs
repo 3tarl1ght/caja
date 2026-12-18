@@ -1,104 +1,192 @@
+using Microsoft.UI.Composition;
+using Microsoft.UI.Input;
+using Microsoft.UI.Xaml.Hosting;
+using System.Numerics;
 using Microsoft.UI.Windowing;
 using System.Runtime.InteropServices;
 using global::Windows.Foundation;
-using ShapePath = Microsoft.UI.Xaml.Shapes.Path;
+using global::Windows.Graphics;
 
 namespace Caja.Windows;
 
-// WindowCorners owns the physical clipping and hit tests. This layer only
-// paints the inside edge and contributes no desired size to the root grid.
 internal static class WindowFrame
 {
-    [DllImport("user32.dll")]
-    private static extern int GetWindowRgnBox(nint handle, out global::Windows.Graphics.RectInt32 bounds);
-
-    internal static void Attach(Window window, Grid root, double radiusDip = 26)
+    internal static bool TryUseClearBackdrop(Window window, nint hwnd, bool resizable)
     {
-        var handle = WinRT.Interop.WindowNative.GetWindowHandle(window);
-        var outline = new ShapePath { Stretch = Stretch.None, IsHitTestVisible = false };
-        var layer = new Canvas { IsHitTestVisible = false, Children = { outline } };
-        Canvas.SetZIndex(layer, 100);
-        XamlRoot? host = null;
-        (int W, int H, double Scale) previous = default;
-
-        void Paint(FrameworkElement sender, object args) =>
-            outline.Fill = BrushOf(root.ActualTheme == ElementTheme.Dark ? "5B5B5D" : "BCBCBF");
-
-        void Update()
+        if (!WindowCorners.TryEnableAlpha(hwnd, resizable)) return false;
+        try
         {
-            if (host == null) return;
-            // If WindowCorners fell back to the system frame, leave that frame intact.
-            bool round = window.AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored }
-                && GetWindowRgnBox(handle, out _) == 3 /* COMPLEXREGION */;
-            layer.Visibility = round ? Visibility.Visible : Visibility.Collapsed;
-            if (!round) return;
-            double scale = host.RasterizationScale;
-            int w = (int)Math.Round(root.ActualWidth * scale), h = (int)Math.Round(root.ActualHeight * scale);
-            if (w < 8 || h < 8 || previous == (w, h, scale)) return;
-            previous = (w, h, scale);
-            // Match the radius rounding in WindowCorners. Keep all four straight
-            // edges on device pixels, including at 125% and 150% scaling.
-            double radius = Math.Clamp(Math.Round(radiusDip * scale), 1, Math.Min(w, h) / 2) / scale;
-            double thickness = Math.Max(1, Math.Round(scale * .9)) / scale;
-            outline.Data = Ring(w / scale, h / scale, radius, thickness);
+            window.SystemBackdrop = new ClearBackdrop();
+            return true;
         }
-
-        void Metrics(XamlRoot sender, XamlRootChangedEventArgs args) => Update();
-        void Resize(object sender, SizeChangedEventArgs args) => Update();
-        void Changed(AppWindow sender, AppWindowChangedEventArgs args)
+        catch (Exception error) when (error is COMException or UnauthorizedAccessException)
         {
-            if (args.DidSizeChange || args.DidPresenterChange) Update();
+            WindowCorners.DisableAlpha(hwnd);
+            return false;
         }
-        void Ready(object sender, RoutedEventArgs args)
-        {
-            layer.Loaded -= Ready;
-            host = root.XamlRoot;
-            host.Changed += Metrics;
-            root.SizeChanged += Resize;
-            root.ActualThemeChanged += Paint;
-            window.AppWindow.Changed += Changed;
-            Paint(root, args);
-            Update();
-        }
-        void Closed(object sender, WindowEventArgs args)
-        {
-            window.Closed -= Closed;
-            layer.Loaded -= Ready;
-            if (host == null) return;
-            host.Changed -= Metrics;
-            host = null;
-            root.SizeChanged -= Resize;
-            root.ActualThemeChanged -= Paint;
-            window.AppWindow.Changed -= Changed;
-        }
-        layer.Loaded += Ready;
-        window.Closed += Closed;
-        root.Children.Add(layer);
     }
 
-    // An ordinary stroked rounded rectangle leaves small white gaps between
-    // the vector curve and the pixel-stepped HWND region. Fill right up to
-    // that region, with only the inner contour antialiased by WinUI.
-    private static PathGeometry Ring(double w, double h, double radius, double inset)
+    internal static void Attach(Window window, Grid root, FrameworkElement drag, StackPanel captions)
     {
-        var outer = new PathFigure { StartPoint = new(0, 0), IsClosed = true };
-        outer.Segments.Add(new LineSegment { Point = new(w, 0) });
-        outer.Segments.Add(new LineSegment { Point = new(w, h) });
-        outer.Segments.Add(new LineSegment { Point = new(0, h) });
-        var inner = new PathFigure { StartPoint = new(radius, inset), IsClosed = true };
-        double curve = Math.Max(0, radius - inset);
-        void Side(double x, double y, double endX, double endY)
+        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
+        var presenter = (OverlappedPresenter)window.AppWindow.Presenter;
+        presenter.SetBorderAndTitleBar(true, false);
+        // Hide the native frame border: it is drawn outside the 26 DIP content
+        // clip and would otherwise leave a light line at each rounded corner.
+        WindowCorners.Apply(hwnd, hideBorder: true);
+        bool customCorners = TryUseClearBackdrop(window, hwnd, resizable: true);
+
+        void Caption(string glyph, string name, Action action)
         {
-            inner.Segments.Add(new LineSegment { Point = new(x, y) });
-            inner.Segments.Add(new ArcSegment
+            var button = Hit(new FontIcon { FontFamily = new("Segoe Fluent Icons"), Glyph = glyph, FontSize = 10, IsHitTestVisible = false },
+                action, name, glassAtRest: true);
+            button.Width = button.Height = 25;
+            button.CornerRadius = new(13);
+            ToolTipService.SetToolTip(button, name);
+            captions.Children.Add(button);
+        }
+
+        Caption("\uE921", "最小化", () => presenter.Minimize());
+        Caption("\uE922", "最大化", () =>
+        {
+            if (presenter.State == OverlappedPresenterState.Maximized) presenter.Restore();
+            else presenter.Maximize();
+        });
+        Caption("\uE8BB", "关闭", () => PostMessage(hwnd, 0x0010, 0, 0)); // WM_CLOSE
+
+        var maximize = (Button)captions.Children[1];
+        var input = InputNonClientPointerSource.GetForWindowId(window.AppWindow.Id);
+        XamlRoot? host = null;
+        CompositionRoundedRectangleGeometry? contour = null;
+        CompositionGeometricClip? clip = null;
+        Visual? visual = null;
+        bool customContourActive = false;
+        void Layout()
+        {
+            if (host == null || drag.ActualWidth == 0 || drag.ActualHeight == 0) return;
+            if (contour != null && visual != null)
             {
-                Point = new(endX, endY), Size = new Size(curve, curve), SweepDirection = SweepDirection.Clockwise
+                contour.Size = new Vector2((float)root.ActualWidth, (float)root.ActualHeight);
+                bool round = presenter.State == OverlappedPresenterState.Restored;
+                if (round != customContourActive)
+                {
+                    customContourActive = round;
+                    visual.Clip = round ? clip : null;
+                    WindowCorners.UseCustomContour(hwnd, round);
+                }
+            }
+            var bounds = drag.TransformToVisual(root).TransformBounds(new Rect(0, 0, drag.ActualWidth, drag.ActualHeight));
+            double scale = host.RasterizationScale;
+            int left = (int)Math.Round(bounds.Left * scale), top = (int)Math.Round(bounds.Top * scale);
+            int right = (int)Math.Round(bounds.Right * scale), bottom = (int)Math.Round(bounds.Bottom * scale);
+            if (customCorners)
+            {
+                // The XAML island covers the client area. Route its perimeter
+                // to the native frame, including the diagonal resize grips.
+                int w = (int)Math.Round(root.ActualWidth * scale), h = (int)Math.Round(root.ActualHeight * scale);
+                int edge = (int)Math.Ceiling(WindowCorners.GripWidth * scale), corner = (int)Math.Round(12 * scale);
+                void Border(NonClientRegionKind kind, params RectInt32[] areas)
+                {
+                    if (!customContourActive) input.ClearRegionRects(kind);
+                    else if (!input.GetRegionRects(kind).SequenceEqual(areas)) input.SetRegionRects(kind, areas);
+                }
+                Border(NonClientRegionKind.LeftBorder, new RectInt32(0, corner, edge, h - 2 * corner));
+                Border(NonClientRegionKind.RightBorder, new RectInt32(w - edge, corner, edge, h - 2 * corner));
+                Border(NonClientRegionKind.TopBorder, new(0, 0, w, edge),
+                    new(0, edge, corner, corner - edge), new(w - corner, edge, corner, corner - edge));
+                Border(NonClientRegionKind.BottomBorder, new(0, h - edge, w, edge),
+                    new(0, h - corner, corner, corner - edge), new(w - corner, h - corner, corner, corner - edge));
+                if (customContourActive) top = Math.Max(top, edge);
+            }
+            input.SetRegionRects(NonClientRegionKind.Caption, [new(left, top, right - left, bottom - top)]);
+        }
+
+        // WinUI refreshes its own non-client regions after showing, activating
+        // or sizing a window. Reconcile the borders after that update.
+        bool pending = false;
+        void RegionsChanged(InputNonClientPointerSource sender, NonClientRegionsChangedEventArgs args)
+        {
+            if (pending || !customContourActive || !args.ChangedRegions.Any(r =>
+                r is NonClientRegionKind.TopBorder or NonClientRegionKind.BottomBorder or
+                    NonClientRegionKind.LeftBorder or NonClientRegionKind.RightBorder)) return;
+            pending = root.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+            {
+                pending = false;
+                Layout();
             });
         }
-        Side(w - radius, inset, w - inset, radius);
-        Side(w - inset, h - radius, w - radius, h - inset);
-        Side(radius, h - inset, inset, h - radius);
-        Side(inset, radius, radius, inset);
-        return new PathGeometry { FillRule = FillRule.EvenOdd, Figures = { outer, inner } };
+        void Resize(object sender, SizeChangedEventArgs args) => Layout();
+        void Metrics(XamlRoot sender, XamlRootChangedEventArgs args) => Layout();
+        void Changed(AppWindow sender, AppWindowChangedEventArgs args)
+        {
+            bool zoomed = presenter.State == OverlappedPresenterState.Maximized;
+            var label = zoomed ? "还原" : "最大化";
+            ((FontIcon)maximize.Content).Glyph = zoomed ? "\uE923" : "\uE922";
+            AutomationProperties.SetName(maximize, label);
+            ToolTipService.SetToolTip(maximize, label);
+            if (args.DidSizeChange || args.DidPresenterChange) Layout();
+        }
+        root.Loaded += (_, _) =>
+        {
+            if (host != null) return;
+            host = root.XamlRoot;
+            if (customCorners)
+            {
+                visual = ElementCompositionPreview.GetElementVisual(root);
+                contour = visual.Compositor.CreateRoundedRectangleGeometry();
+                contour.CornerRadius = new Vector2(WindowCorners.MainRadius);
+                clip = visual.Compositor.CreateGeometricClip(contour);
+                input.RegionsChanged += RegionsChanged;
+            }
+            host.Changed += Metrics;
+            root.SizeChanged += Resize;
+            drag.SizeChanged += Resize;
+            window.AppWindow.Changed += Changed;
+            Layout();
+        };
+        window.Closed += (_, _) =>
+        {
+            if (host != null) host.Changed -= Metrics;
+            if (customCorners) input.RegionsChanged -= RegionsChanged;
+            host = null;
+            root.SizeChanged -= Resize;
+            drag.SizeChanged -= Resize;
+            window.AppWindow.Changed -= Changed;
+        };
     }
+
+    private sealed class ClearBackdrop : SystemBackdrop
+    {
+        // The system backdrop uses the Windows compositor and its own queue.
+        // Keep the queue controller alive for this UI thread.
+        static global::Windows.System.DispatcherQueueController? systemQueue;
+        readonly global::Windows.UI.Composition.Compositor compositor;
+
+        internal ClearBackdrop()
+        {
+            if (systemQueue == null && global::Windows.System.DispatcherQueue.GetForCurrentThread() == null)
+            {
+                var options = new QueueOptions { Size = Marshal.SizeOf<QueueOptions>(), ThreadType = 2 };
+                Marshal.ThrowExceptionForHR(CreateDispatcherQueueController(options, out var controller));
+                try { systemQueue = WinRT.MarshalInterface<global::Windows.System.DispatcherQueueController>.FromAbi(controller); }
+                finally { Marshal.Release(controller); }
+            }
+            compositor = new();
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct QueueOptions { public int Size, ThreadType, ApartmentType; }
+
+        [DllImport("CoreMessaging.dll")]
+        private static extern int CreateDispatcherQueueController(QueueOptions options, out nint controller);
+
+        protected override void OnTargetConnected(ICompositionSupportsSystemBackdrop target, XamlRoot root) =>
+            target.SystemBackdrop = compositor.CreateColorBrush(Microsoft.UI.Colors.Transparent);
+
+        protected override void OnTargetDisconnected(ICompositionSupportsSystemBackdrop target) =>
+            target.SystemBackdrop = null;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool PostMessage(nint hwnd, uint message, nint wParam, nint lParam);
 }

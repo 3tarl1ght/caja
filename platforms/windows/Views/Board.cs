@@ -10,7 +10,7 @@ internal sealed partial class MainWindow
     readonly string[] lightSeries = ["393B3D", "58AB98", "9685BA", "D58482", "6D9190", "95AB6F"];
     readonly string[] darkSeries = ["E3E4E5", "6FC8B6", "AA98DC", "EB9796", "80A8AC", "B2C98E"];
     string[] colors => Night ? darkSeries : lightSeries;
-    static readonly Dictionary<string, string> cardNames = new() { { "chart", "趋势图" }, { "focus", "专注计划" }, { "tasks", "待办事项" }, { "recent", "近期动态" } };
+    static readonly Dictionary<string, string> cardNames = new() { { "chart", "趋势图" }, { "focus", "专注计划" }, { "tasks", "待办事项" } };
     FrameworkElement Board()
     {
         var header = Header("工作台", DateTime.Today.ToString("M 月 d 日   dddd", new System.Globalization.CultureInfo("zh-CN")),
@@ -22,9 +22,10 @@ internal sealed partial class MainWindow
         int cols = small ? 1 : 2;
         for (int i = 0; i < cards.Length; i++)
         {
-            var element = cards[i] switch { "chart" => Trend(), "focus" => PlanCard(), "tasks" => TodoBoard(), _ => Recent() };
+            var element = cards[i] switch { "chart" => Trend(), "focus" => PlanCard(), _ => TodoBoard() };
             if (i % cols == 0) grid.RowDefinitions.Add(new() { Height = new(1, GridUnitType.Star), MinHeight = 296 });
             Grid.SetColumn(element, i % cols); Grid.SetRow(element, i / cols);
+            if (!small && i == cards.Length - 1 && i % cols == 0) Grid.SetColumnSpan(element, cols);
             grid.Children.Add(element);
         }
         var scroll = CardScroll(grid);
@@ -33,7 +34,7 @@ internal sealed partial class MainWindow
     }
     async void Customize()
     {
-        var order = app.Preferences.Cards.Concat(cardNames.Keys).Distinct().ToList();
+        var order = app.Preferences.Cards.Where(cardNames.ContainsKey).Concat(cardNames.Keys).Distinct().ToList();
         var enabled = app.Preferences.Cards.ToHashSet(); var rows = Col(7); var error = Txt("", 13, Orange);
         void Rebuild()
         {
@@ -65,35 +66,6 @@ internal sealed partial class MainWindow
         var title = Split(DetailLink("待办事项", "tasks"), Txt($"已完成 {app.Tasks.Count(t => t.Done)} / {app.Tasks.Count}", 13, Muted));
         return Card(Sections(title, list.Count > 0 ? entries : Empty("tasks", app.Tasks.Count == 0 ? "记下第一件事" : "待办已清空", "无需设置截止日期", Btn("添加待办", app.NewTask, "plus", false, true)), 9));
     }
-    FrameworkElement Recent()
-    {
-        var items = Col(6);
-        void Item(string key, string title, string caption)
-        {
-            var badge = new Grid { Width = 40, Height = 40, VerticalAlignment = VerticalAlignment.Center };
-            badge.Children.Add(IconKit.Detail(key, key == "transfer" ? 36 : 35));
-            var body = Split(Col(3, Txt(title, 14, Ink, true), Txt(caption, 12, Muted)), Glyph("right", 11, Muted));
-            body.ColumnDefinitions.Insert(0, new() { Width = GridLength.Auto });
-            Grid.SetColumn((FrameworkElement)body.Children[0], 1); Grid.SetColumn((FrameworkElement)body.Children[1], 2);
-            body.Children.Add(badge); body.MinHeight = 56;
-            var b = Hit(body, () => Go(key), title, true); b.Padding = new(2, 1, 2, 1); b.Height = 58;
-            if (items.Children.Count > 0) items.Children.Add(Rule());
-            items.Children.Add(b);
-        }
-        var favorite = app.Store.List<FavoriteEntry>("favorites").FirstOrDefault();
-        var report = app.Store.List<ReportEntry>("reports").FirstOrDefault();
-        var note = app.Store.Get<DailyReportNote>(DailyReportNote.Bucket, DailyReportNote.Key(AppServices.Today));
-        var todayCount = app.Done(AppServices.Today).Count;
-        string reportCaption = note?.Body.Trim().Length > 0 ? note.Body.Trim().ReplaceLineEndings(" ")
-            : todayCount > 0 ? $"今天已完成 {todayCount} 项待办 · 查看日报"
-            : report is null ? "从今天的工作记录开始" : $"{report.Start:M 月 d 日} 至 {report.End:M 月 d 日} · " + (report.Archived ? "已归档" : "草稿");
-        var transfer = app.Store.List<TransferHead>("transfer").FirstOrDefault();
-        Item("transfer", "临时中转", transfer is null ? "暂存文字或图片，到期自动清除" : $"最近一条将在 {transfer.Expires.ToLocalTime():M 月 d 日 HH:mm} 清除");
-        Item("reports", "周报记录", reportCaption);
-        Item("favorites", "文本收藏", favorite?.Title ?? "保存常用片段和参考资料");
-        return Card(Sections(Txt("近期动态", 18, Ink, true), items, 9));
-    }
-    record TransferHead(DateTimeOffset Expires);
     FrameworkElement Trend()
     {
         var series = Enumerable.Range(1 - days, days).Select(i => AppServices.Today.AddDays(i)).Select(d => counts ? app.Done(d).Count : app.Focused(d)).ToArray();
@@ -104,7 +76,7 @@ internal sealed partial class MainWindow
         {
             var b = Hit(Txt($"近 {n} 天", 12, n == days ? Ink : Muted, n == days), () => { days = n; Draw(); }, $"近 {n} 天");
             b.Padding = new(11, 4, 11, 5); b.CornerRadius = new(15);
-            if (n == days) ControlGlass.Segment(b);
+            if (n == days) ControlGlass.Highlight(b);
             seg.Children.Add(b);
         }
         var tabs = new Border { CornerRadius = new(17), Background = BrushOf(Soft), Padding = new(3), Child = seg };
@@ -174,7 +146,7 @@ internal sealed partial class MainWindow
         var slices = new List<(string title, int n, string color)>();
         for (int i = 0; i < p.Tasks.Length; i++) slices.Add((TaskName(p.Tasks[i].Id), s.Minutes[i], colors[i % colors.Length]));
         if (slices.Count == 0) slices.Add(("自由专注", s.Focus, colors[0]));
-        if (s.Gap + s.Rest > 0) slices.Add(("休息", s.Rest + s.Gap, Night ? "F1BC7D" : "E8A460"));
+        if (s.Gap + s.Rest > 0) slices.Add(("休息", s.Rest + s.Gap, RestBlue));
         var ring = FocusDial.Draw(slices, total);
         var number = Txt(total.ToString(), 26, Ink, true); number.HorizontalAlignment = HorizontalAlignment.Center;
         var note = Txt("总时长 · 分钟", 11, Muted); note.HorizontalAlignment = HorizontalAlignment.Center;

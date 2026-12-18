@@ -8,8 +8,7 @@ public sealed partial class CajaApplication : Application
     static CajaApplication? current;
     readonly EventWaitHandle exitRequest;
     MainWindow? window;
-    static readonly string Folder = Environment.GetEnvironmentVariable("CAJA_TEST_PROFILE") ??
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Caja", "Offline");
+    static string Folder = "";
 
     static bool UnderMaintenance()
     {
@@ -32,11 +31,14 @@ public sealed partial class CajaApplication : Application
         using var request = new EventWaitHandle(false, EventResetMode.AutoReset,
             @"Local\Caja.Maintenance.Exit." + Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
         if (UnderMaintenance()) return;
+        var testProfile = Environment.GetEnvironmentVariable("CAJA_TEST_PROFILE");
+        Folder = testProfile ?? ProfileFolder.Resolve();
         Directory.CreateDirectory(Folder);
-        using var mutex = new Mutex(true, @"Local\CajaOffline-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Folder)))[..16], out bool first);
+        using var mutex = new Mutex(true, ProfileFolder.MutexName(Folder), out bool first);
         if (!first) { File.WriteAllText(Path.Combine(Folder, "activate"), ""); return; }
         try
         {
+            if (testProfile == null && !ProfileFolder.Migrate(Folder)) return;
             WinRT.ComWrappersSupport.InitializeComWrappers();
             Application.Start(p =>
             {

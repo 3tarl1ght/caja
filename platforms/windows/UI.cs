@@ -5,6 +5,8 @@ global using Microsoft.UI.Xaml.Media;
 global using Microsoft.UI.Xaml.Automation;
 global using static Caja.Windows.UI;
 using Microsoft.UI.Text;
+using Microsoft.UI.Xaml.Media.Animation;
+using global::Windows.UI.ViewManagement;
 using global::Windows.UI;
 namespace Caja.Windows;
 
@@ -13,6 +15,8 @@ internal static class UI
     internal static bool Night;
     internal const string Mint = "4D9784", Orange = "D49348", Violet = "9284AE";
     // Color is carried by data and state. Controls share an untinted surface.
+    internal static string Accent => Night ? "8CBFFF" : "235EB6";
+    internal static string RestBlue => Night ? "86BAFF" : "3F7DC9";
     internal static string Jade => Night ? "68CDAF" : "268568";
     internal static string Iris => Night ? "BAABEB" : "765CA9";
     internal static string Graphite => Night ? "E5E5E6" : "383A3E";
@@ -41,6 +45,30 @@ internal static class UI
         return b;
     }
     internal static FrameworkElement Glyph(string code, double size = 16, string? color = null) => IconKit.Icon(code, size, color ?? Tint);
+    internal static void Enter(UIElement element, float offset, int milliseconds)
+    {
+        if (!new UISettings().AnimationsEnabled) return;
+        // Use XAML transforms so the moving surface and its hit region share
+        // the same coordinates, even when the surface carries a ThemeShadow.
+        var duration = new Duration(TimeSpan.FromMilliseconds(milliseconds));
+        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var fade = new DoubleAnimation { From = 0, To = element.Opacity, Duration = duration, EasingFunction = easing };
+        Storyboard.SetTarget(fade, element);
+        Storyboard.SetTargetProperty(fade, nameof(UIElement.Opacity));
+        var storyboard = new Storyboard { FillBehavior = FillBehavior.Stop };
+        storyboard.Children.Add(fade);
+        if (offset != 0)
+        {
+            var translate = new TranslateTransform();
+            element.RenderTransform = translate;
+            var slide = new DoubleAnimation { From = offset, To = 0, Duration = duration, EasingFunction = easing };
+            Storyboard.SetTarget(slide, translate);
+            Storyboard.SetTargetProperty(slide, nameof(TranslateTransform.Y));
+            storyboard.Children.Add(slide);
+        }
+        storyboard.Begin();
+    }
+
     internal static StackPanel Col(double spacing, params UIElement[] items)
     {
         var p = new StackPanel { Spacing = spacing }; foreach (var item in items) p.Children.Add(item); return p;
@@ -79,7 +107,7 @@ internal static class UI
     internal static Border Rule() => new() { Height = 1, Background = BrushOf(Line) };
     internal static Border Dot(string color, double size = 8) => new() { Background = BrushOf(color), Width = size, Height = size, CornerRadius = new(size / 2), VerticalAlignment = VerticalAlignment.Center };
     internal static ScrollViewer Scroll(UIElement element) => new() { Content = element, HorizontalScrollMode = ScrollMode.Disabled, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-    internal static Button Hit(UIElement content, Action click, string name, bool fill = false)
+    internal static Button Hit(UIElement content, Action click, string name, bool fill = false, bool glassAtRest = false)
     {
         var b = new Button
         {
@@ -94,21 +122,22 @@ internal static class UI
             VerticalAlignment = VerticalAlignment.Center
         };
         AutomationProperties.SetName(b, name);
-        b.Click += (_, _) => click(); return b;
+        b.Click += (_, _) => click();
+        ControlGlass.Attach(b, glassAtRest);
+        return b;
     }
     internal static Button Btn(string title, Action click, string? icon = null, bool primary = false, bool plain = false)
     {
         var fg = Ink;
         var label = Txt(title, 13, fg, true);
-        var b = Hit(icon == null ? label : RowOf(7, Glyph(icon, 14, fg), label), click, title);
+        var b = Hit(icon == null ? label : RowOf(7, Glyph(icon, 14, fg), label), click, title, glassAtRest: true);
         b.CornerRadius = new(18); b.Padding = new(plain ? 5 : 15, 7, plain ? 5 : 15, 8); b.MinHeight = 35;
         if (plain) { b.Padding = new(11, 6, 11, 7); b.MinHeight = 32; }
-        ControlGlass.ButtonFace(b, primary);
         return b;
     }
     internal static Button IconBtn(string icon, string title, Action click, string? color = null, double size = 16)
     {
-        var b = Hit(Glyph(icon, size, color), click, title); b.Width = 32; b.Height = 32; b.CornerRadius = new(16); ControlGlass.ButtonFace(b, false);
+        var b = Hit(Glyph(icon, size, color), click, title, glassAtRest: true); b.Width = 32; b.Height = 32; b.CornerRadius = new(16);
         ToolTipService.SetToolTip(b, title); return b;
     }
     internal static TextBox Field(string hint, string value = "", int max = 200) => new TextBox { PlaceholderText = hint, Text = value, MaxLength = max, CornerRadius = new(11), MinHeight = 36 }.WithMenu();

@@ -90,8 +90,7 @@ internal sealed partial class LibraryViews(AppServices app, Window window)
         text.TextAlignment = TextAlignment.Center;
         var heading = Label(title, 18, true);
         heading.TextAlignment = TextAlignment.Center;
-        FrameworkElement illustration = glyph is "favorites" or "transfer"
-            ? IconKit.Detail(glyph, 52) : Glyph(glyph, 39, Muted);
+        var illustration = glyph == "search" ? Glyph(glyph, 34, Muted) : IconKit.Module(glyph, 34);
         var group = Column(illustration, heading, text);
         group.Margin = new Thickness(12, 46, 12, 46);
         group.MaxWidth = 440;

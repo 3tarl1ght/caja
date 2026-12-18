@@ -11,7 +11,7 @@
         <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="Transparent"/>
         <SolidColorBrush x:Key="FocusStrokeColorOuterBrush" Color="#89898B"/>
         <SolidColorBrush x:Key="FocusStrokeColorInnerBrush" Color="Transparent"/>
-        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#868689"/>
+        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#357BD6"/>
         <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#70848486"/>
         <Thickness x:Key="TextControlBorderThemeThicknessFocused">1.5</Thickness>
         <LinearGradientBrush x:Key="CapsuleInk" EndPoint="0.4,1" StartPoint="0.3,0">
@@ -37,6 +37,7 @@
                                     <VisualState x:Name="Normal"/>
                                     <VisualState x:Name="PointerOver"><VisualState.Setters>
                                         <Setter Target="Glaze.Background" Value="#14777779"/>
+                                        <Setter Target="Relief.Opacity" Value="1"/>
                                     </VisualState.Setters></VisualState>
                                     <VisualState x:Name="Pressed"><VisualState.Setters>
                                         <Setter Target="Glaze.Background" Value="#24717173"/>
