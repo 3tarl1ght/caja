@@ -35,6 +35,8 @@ internal static class WindowFrame
         // clip and would otherwise leave a light line at each rounded corner.
         WindowCorners.Apply(hwnd, hideBorder: true);
         bool customCorners = TryUseClearBackdrop(window, hwnd, resizable: true);
+        var shadow = customCorners ? new WindowShadow(hwnd) : null;
+        void SyncShadow() => shadow?.Update(presenter.State == OverlappedPresenterState.Restored && window.AppWindow.IsVisible);
 
         void Caption(string glyph, string name, Action action)
         {
@@ -116,7 +118,7 @@ internal static class WindowFrame
             });
         }
         void Resize(object sender, SizeChangedEventArgs args) => Layout();
-        void Metrics(XamlRoot sender, XamlRootChangedEventArgs args) => Layout();
+        void Metrics(XamlRoot sender, XamlRootChangedEventArgs args) { Layout(); SyncShadow(); }
         void Changed(AppWindow sender, AppWindowChangedEventArgs args)
         {
             bool zoomed = presenter.State == OverlappedPresenterState.Maximized;
@@ -125,6 +127,8 @@ internal static class WindowFrame
             AutomationProperties.SetName(maximize, label);
             ToolTipService.SetToolTip(maximize, label);
             if (args.DidSizeChange || args.DidPresenterChange) Layout();
+            if (args.DidSizeChange || args.DidPositionChange || args.DidPresenterChange || args.DidVisibilityChange)
+                SyncShadow();
         }
         root.Loaded += (_, _) =>
         {
@@ -143,6 +147,7 @@ internal static class WindowFrame
             drag.SizeChanged += Resize;
             window.AppWindow.Changed += Changed;
             Layout();
+            SyncShadow();
         };
         window.Closed += (_, _) =>
         {
@@ -152,6 +157,7 @@ internal static class WindowFrame
             root.SizeChanged -= Resize;
             drag.SizeChanged -= Resize;
             window.AppWindow.Changed -= Changed;
+            shadow?.Dispose();
         };
     }
 

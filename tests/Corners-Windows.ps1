@@ -1,8 +1,8 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Exe)
 
-# Interactive desktop test. Sample only the four corners against a known
-# background. PrintWindow cannot see a shadow outside the client area.
+# Interactive desktop test. Sample the corners and the outer shadow against a
+# known background. PrintWindow cannot see a shadow outside the client area.
 $ErrorActionPreference = 'Stop'
 if ([Environment]::OSVersion.Version.Build -lt 26100) {
     Write-Host 'SKIP  This system uses native window corners.'
@@ -25,6 +25,10 @@ public static class CajaFrameProbe {
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Point point);
     [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
     [DllImport("user32.dll")] static extern IntPtr SendMessageTimeout(IntPtr hwnd, uint msg, IntPtr wp, IntPtr lp, uint flags, uint ms, out IntPtr result);
+    public static void CheckTarget(IntPtr hwnd, int x, int y) {
+        if (GetAncestor(WindowFromPoint(new Point { X=x, Y=y }), 2) != hwnd)
+            throw new InvalidOperationException($"Unexpected pointer target at ({x}, {y})");
+    }
     public static void CheckGrip(IntPtr hwnd, int x, int y, int expected) {
         // Query the actual pointer target. The top-level HWND alone can report
         // a working grip even if the XAML child swallows the pointer.
@@ -40,11 +44,19 @@ public static class CajaFrameProbe {
 '@
 }
 
+function Test-MarkerHue([Drawing.Color]$sample) {
+    $markerColor = $marker.BackColor
+    return $sample.G -gt 120 -and
+        [Math]::Abs($sample.R - $sample.G * $markerColor.R / $markerColor.G) -le 3 -and
+        [Math]::Abs($sample.B - $sample.G * $markerColor.B / $markerColor.G) -le 3
+}
+
 function Assert-CajaCorners([string]$stage) {
     $rect = New-Object CajaFrameProbe+Rect
     if (![CajaFrameProbe]::GetWindowRect($handle, [ref]$rect)) { throw 'No test window bounds' }
     $scale = [CajaFrameProbe]::GetDpiForWindow($handle) / 96.0
-    $marker.Bounds = [Drawing.Rectangle]::new($rect.L-12,$rect.T-12,$rect.R-$rect.L+24,$rect.B-$rect.T+24)
+    $pad = [int][Math]::Ceiling($scale * 14)
+    $marker.Bounds = [Drawing.Rectangle]::new($rect.L-$pad,$rect.T-$pad,$rect.R-$rect.L+2*$pad,$rect.B-$rect.T+2*$pad)
     $marker.Show()
     $marker.Refresh()
     [Windows.Forms.Application]::DoEvents()
@@ -57,6 +69,17 @@ function Assert-CajaCorners([string]$stage) {
     [CajaFrameProbe]::CheckGrip($handle,$rect.R-2,$cy,11)
     [CajaFrameProbe]::CheckGrip($handle,$cx,$rect.T+1,12)
     [CajaFrameProbe]::CheckGrip($handle,$cx,$rect.B-2,15)
+    # A black halo darkens the green marker while preserving its hue.
+    $delta = [int][Math]::Ceiling(6 * $scale)
+    foreach ($edge in @(@(($rect.L-$delta), $cy), @(($rect.R+$delta), $cy),
+                         @($cx, ($rect.T-$delta)), @($cx, ($rect.B+$delta)))) {
+        $graphics.CopyFromScreen($edge[0],$edge[1],0,0,$pixel.Size)
+        $sample = $pixel.GetPixel(0,0)
+        if ($sample.G -gt ($marker.BackColor.G - 6) -or !(Test-MarkerHue $sample)) {
+            throw "Missing outer shadow at ($($edge[0]), $($edge[1])) during $stage"
+        }
+        [CajaFrameProbe]::CheckTarget($marker.Handle,$edge[0],$edge[1])
+    }
     foreach ($sx in 1,-1) {
         foreach ($sy in 1,-1) {
             $x = if ($sx -eq 1) { $rect.L } else { $rect.R-1 }
@@ -66,7 +89,7 @@ function Assert-CajaCorners([string]$stage) {
             foreach ($d in -3,-1,0,1,3,5,14) {
                 $offset = [int]($scale * $d)
                 $graphics.CopyFromScreen($x+$sx*$offset,$y+$sy*$offset,0,0,$pixel.Size)
-                $matches = $pixel.GetPixel(0,0).ToArgb() -eq $marker.BackColor.ToArgb()
+                $matches = Test-MarkerHue ($pixel.GetPixel(0,0))
                 if ($matches -ne ($d -lt 14)) {
                     throw "Unexpected composition during $stage at corner ($x,$y), offset $offset"
                 }
@@ -82,7 +105,7 @@ $previous = [CajaFrameProbe]::SetThreadDpiAwarenessContext([IntPtr](-4))
 $marker = [Windows.Forms.Form]::new()
 $marker.FormBorderStyle = 'None'
 $marker.StartPosition = 'Manual'
-$marker.TopMost = $true
+$marker.TopMost = $false
 $marker.ShowInTaskbar = $false
 $marker.BackColor = [Drawing.Color]::FromArgb(157,242,159)
 $pixel = [Drawing.Bitmap]::new(1,1)

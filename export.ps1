@@ -32,7 +32,7 @@ $manifest = @(
     'platforms/windows/Kit/CajaDialog.cs', 'platforms/windows/Kit/ChoiceKit.cs',
     'platforms/windows/Kit/DateKit.cs', 'platforms/windows/Kit/EditKit.cs',
     'platforms/windows/Kit/PictureSheet.cs', 'platforms/windows/Kit/WidgetMenu.cs',
-    'platforms/windows/Kit/WindowFrame.cs', 'tests/Controls-Windows.ps1', 'tests/Corners-Windows.ps1',
+    'platforms/windows/Kit/WindowFrame.cs', 'platforms/windows/Kit/WindowShadow.cs', 'tests/Controls-Windows.ps1', 'tests/Corners-Windows.ps1',
     'platforms/windows/Assets/Navigation/home.svg',
     'platforms/windows/Assets/Navigation/focus.svg',
     'platforms/windows/Assets/Navigation/star.svg',

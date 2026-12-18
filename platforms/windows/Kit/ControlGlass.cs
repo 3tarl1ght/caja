@@ -1,4 +1,9 @@
+using Microsoft.UI.Composition;
+using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Imaging;
+using System.Numerics;
+using global::Windows.Foundation;
 using System.Runtime.InteropServices.WindowsRuntime;
 using global::Windows.UI.ViewManagement;
 
@@ -43,7 +48,12 @@ internal static class ControlGlass
         button.Resources[GlassAttached] = true;
         Border? relief = null;
         Border? reflection = null;
-        bool hovering = false;
+        Border? pressLight = null;
+        Visual? lens = null;
+        VisualStateGroup? states = null;
+        RadialGradientBrush? pressGlow = null;
+        Point pressPoint = new(.5, .5);
+        bool hovering = false, pressed = false;
         Shape? current = null;
 
         void Update()
@@ -51,6 +61,8 @@ internal static class ControlGlass
             if (relief == null) return;
             bool resting = button.Resources.ContainsKey(RestingGlass);
             relief.Opacity = resting ? 1 : 0;
+            if (lens != null)
+                lens.CenterPoint = new((float)button.ActualWidth / 2, (float)button.ActualHeight / 2, 0);
             if (Flat)
             {
                 if (resting)
@@ -65,7 +77,7 @@ internal static class ControlGlass
                 }
                 return;
             }
-            if ((!resting && !hovering) || button.ActualHeight < 1 || button.ActualWidth < 1) return;
+            if ((!resting && !hovering && !pressed) || button.ActualHeight < 1 || button.ActualWidth < 1) return;
             int width = (int)Math.Round(button.ActualWidth), height = (int)Math.Round(button.ActualHeight);
             int radius = Math.Min(Math.Min(width, height) / 2, (int)Math.Round(button.CornerRadius.TopLeft));
             var shape = new Shape(width, height, radius, button.ActualTheme == ElementTheme.Dark);
@@ -75,15 +87,83 @@ internal static class ControlGlass
             current = shape;
         }
 
+        void PaintPress()
+        {
+            if (pressLight == null) return;
+            if (Flat)
+            {
+                pressLight.Background = null;
+                pressLight.BorderBrush = BrushOf(Ink, accessibility.HighContrast ? (byte)255 : (byte)140);
+                return;
+            }
+            bool dark = button.ActualTheme == ElementTheme.Dark;
+            pressGlow = new RadialGradientBrush { Center = pressPoint, GradientOrigin = pressPoint, RadiusX = .72, RadiusY = 1 };
+            pressGlow.GradientStops.Add(new() { Color = Rgb("FFFFFF", dark ? (byte)45 : (byte)142) });
+            pressGlow.GradientStops.Add(new() { Color = Rgb("FFFFFF", 0), Offset = 1 });
+            pressLight.Background = pressGlow;
+            var rim = new LinearGradientBrush { StartPoint = new(0, 0), EndPoint = new(1, 1) };
+            rim.GradientStops.Add(new() { Color = Rgb("FFFFFF", 220) });
+            rim.GradientStops.Add(new() { Color = Rgb(dark ? "D6EAFF" : "5C88AF", dark ? (byte)104 : (byte)82), Offset = 1 });
+            pressLight.BorderBrush = rim;
+        }
+
+        void PressStateChanged(object sender, VisualStateChangedEventArgs e)
+        {
+            bool down = e.NewState?.Name == "Pressed";
+            if (pressed == down || lens == null) return;
+            pressed = down;
+            if (down) { Update(); PaintPress(); }
+            else pressPoint = new(.5, .5);
+
+            if (Flat || !settings.AnimationsEnabled)
+            {
+                lens.StopAnimation(nameof(Visual.Scale));
+                lens.Scale = Vector3.One;
+                return;
+            }
+            var compositor = lens.Compositor;
+            var animation = compositor.CreateVector3KeyFrameAnimation();
+            animation.Duration = TimeSpan.FromMilliseconds(down ? 115 : 235);
+            var ease = compositor.CreateCubicBezierEasingFunction(new(.18f, .72f), new(.32f, 1));
+            if (down)
+            {
+                // Grow the glass within its visual layer, keeping the native hit target fixed.
+                float growX = (float)Math.Min(.045, 5 / Math.Max(button.ActualWidth, 1));
+                animation.InsertKeyFrame(1, new(1 + growX, 1.045f, 1), ease);
+            }
+            else
+            {
+                animation.InsertKeyFrame(.64f, new(.994f, .994f, 1), ease);
+                animation.InsertKeyFrame(1, Vector3.One, ease);
+            }
+            lens.StartAnimation(nameof(Visual.Scale), animation);
+        }
+
         button.Loaded += (_, _) =>
         {
             if (VisualTreeHelper.GetChildrenCount(button) < 1 ||
                 VisualTreeHelper.GetChild(button, 0) is not FrameworkElement root) return;
             relief = root.FindName("Relief") as Border;
             reflection = root.FindName("Reflection") as Border;
+            pressLight = root.FindName("PressLight") as Border;
+            lens = root.FindName("Lens") is UIElement layer ? ElementCompositionPreview.GetElementVisual(layer) : null;
+            var common = VisualStateManager.GetVisualStateGroups(root).FirstOrDefault(group => group.Name == "CommonStates");
+            if (states != common)
+            {
+                if (states != null) states.CurrentStateChanged -= PressStateChanged;
+                states = common;
+                if (states != null) states.CurrentStateChanged += PressStateChanged;
+            }
             current = null;
             Update();
         };
+        button.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, e) =>
+        {
+            var point = e.GetCurrentPoint(button).Position;
+            pressPoint = new(Math.Clamp(point.X / Math.Max(button.ActualWidth, 1), 0, 1),
+                Math.Clamp(point.Y / Math.Max(button.ActualHeight, 1), 0, 1));
+            if (pressGlow != null) pressGlow.Center = pressGlow.GradientOrigin = pressPoint;
+        }), true);
         button.SizeChanged += (_, _) => Update();
         button.ActualThemeChanged += (_, _) => Update();
         button.PointerEntered += (_, _) => { hovering = true; Update(); };
