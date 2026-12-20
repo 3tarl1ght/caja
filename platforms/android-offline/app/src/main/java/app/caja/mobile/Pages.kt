@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,8 +42,10 @@ private fun at(seconds: Int) = "${seconds / 60}:${(seconds % 60).toString().padS
 
 @Composable
 internal fun HomePage(snapshot: Snapshot, clock: Long, open: (String) -> Unit, tasks: () -> Unit, toggle: (Task) -> Unit) {
-    Title("工作台", LocalDate.now().format(DateCaption))
-    val todayTasks = snapshot.workspace.activeTasks.filter { it.dueDate == today() }
+    val day = rememberToday()
+    Title("工作台", day.format(DateCaption))
+     SummaryCards(snapshot, day, clock, open)
+     val todayTasks = snapshot.workspace.activeTasks.filter { it.dueDate == day.toString() }
     val done = todayTasks.count { it.done }
     Panel {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -134,23 +137,27 @@ internal fun ReportsPage(snapshot: Snapshot, save: (String, String) -> Unit) {
     var tab by rememberSaveable { mutableStateOf(0) }
     var day by rememberSaveable { mutableStateOf(today()) }
     val chosen = LocalDate.parse(day)
-    androidx.compose.runtime.key(day) {
-        var text by rememberSaveable(day) { mutableStateOf(snapshot.reports[day].orEmpty()) }
-        Title("周报记录", chosen.format(DateCaption))
-        Options(listOf("日报", "周报"), tab) { tab = it }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            ToolbarAction(Glyph.Back, "前一天") { day = chosen.minusDays(1).toString() }
-            Action("今天", { day = today() })
-            ToolbarAction(Glyph.Next, "后一天") { day = chosen.plusDays(1).toString() }
-        }
-        if (tab == 0) {
+    val draft = rememberSaveable(day) { mutableStateOf(snapshot.reports[day].orEmpty()) }
+    Title("周报记录", chosen.format(DateCaption))
+    Options(listOf("日报", "周报"), tab) { tab = it }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        ToolbarAction(Glyph.Back, "前一天") { day = chosen.minusDays(1).toString() }
+        Action("今天", { day = today() })
+        ToolbarAction(Glyph.Next, "后一天") { day = chosen.plusDays(1).toString() }
+    }
+    PageSwitch(day to tab, motion = { from, to ->
+        if (to.first < from.first || (to.first == from.first && to.second < from.second))
+            PageMotion.Previous else PageMotion.Next
+    }) { (date, selected) ->
+        if (selected == 0) {
+            val text = remember(date) { draft }
             Panel {
                 Text("日报内容", fontWeight = FontWeight.Bold)
-                Field(text, "记录今天完成的工作", { text = it.take(5000) }, lines = 5)
-                Action("保存日报", { save(day, text.trim()) }, Glyph.Check, primary = true)
+                Field(text.value, "记录今天完成的工作", { text.value = it.take(5000) }, lines = 5)
+                Action("保存日报", { save(date, text.value.trim()) }, Glyph.Check, primary = true)
             }
         } else {
-            val start = chosen.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            val start = LocalDate.parse(date).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
             val end = start.plusDays(6)
             val entries = snapshot.reports.filterKeys { it >= start.toString() && it <= end.toString() }.toSortedMap()
             Panel {
@@ -171,7 +178,9 @@ internal fun MorePage(snapshot: Snapshot, open: (String) -> Unit) {
     Title("更多")
     Panel {
         ItemRow("周报记录", "日报与周报", Glyph.Report) { open("reports") }
+        ItemRow("日历计划", "查看和安排待办", Glyph.Calendar, "blue") { open("calendar") }
         ItemRow("专注计划", "时长与计时", Glyph.Focus) { open("focus") }
+        ItemRow("倒计时", "查看重要日期", Glyph.Hourglass, "orange") { open("countdowns") }
         ItemRow("文本收藏", "常用片段和笔记", Glyph.Favorite) { open("favorites") }
         ItemRow("临时中转", "按保留时间清理的文字", Glyph.Transfer) { open("transfer") }
     }
@@ -183,35 +192,33 @@ internal fun MorePage(snapshot: Snapshot, open: (String) -> Unit) {
 }
 
 @Composable
-internal fun DockPage(current: List<String>, save: (List<String>) -> Unit) {
-    var slots by rememberSaveable { mutableStateOf(ArrayList(current)) }
-    var editing by rememberSaveable { mutableStateOf(-1) }
+internal fun DockPage(slots: List<String>, edit: (Int) -> Unit, reset: () -> Unit, save: () -> Unit) {
     Text("前三个入口可调整，最后一个固定为「更多」", color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (editing < 0) {
-        Panel {
-            slots.forEachIndexed { index, key -> ItemRow("第 ${index + 1} 个入口", titleOf(key)) { editing = index } }
-            Text("第 4 个入口 · 更多")
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Action("恢复默认", { slots = ArrayList(DefaultDock) })
-            Action("保存底栏", { save(slots.toList()) }, Glyph.Check, primary = true)
-        }
-    } else {
-        Panel {
-            Text("第 ${editing + 1} 个入口", fontWeight = FontWeight.Bold)
-            DockChoices.forEach { key ->
-                ItemRow(titleOf(key), if (slots[editing] == key) "当前入口" else null) {
-                    val next = ArrayList(slots)
-                    val duplicate = next.indexOf(key)
-                    if (duplicate >= 0) next[duplicate] = next[editing]
-                    next[editing] = key
-                    slots = next
-                    editing = -1
-                }
+    Panel {
+        slots.forEachIndexed { index, key -> ItemRow("第 ${index + 1} 个入口", titleOf(key)) { edit(index) } }
+        Text("第 4 个入口 · 更多")
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Action("恢复默认", reset)
+        Action("保存底栏", save, Glyph.Check, primary = true)
+    }
+}
+
+@Composable
+internal fun DockSlotPage(slots: List<String>, editing: Int, back: () -> Unit, select: (ArrayList<String>) -> Unit) {
+    Panel {
+        Text("第 ${editing + 1} 个入口", fontWeight = FontWeight.Bold)
+        DockChoices.forEach { key ->
+            ItemRow(titleOf(key), if (slots[editing] == key) "当前入口" else null) {
+                val next = ArrayList(slots)
+                val duplicate = next.indexOf(key)
+                if (duplicate >= 0) next[duplicate] = next[editing]
+                next[editing] = key
+                select(next)
             }
         }
-        Action("返回设置", { editing = -1 }, Glyph.Back)
     }
+    Action("返回设置", back, Glyph.Back)
 }
 
 @Composable

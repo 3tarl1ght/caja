@@ -33,6 +33,8 @@ internal static class IconKit
         var color = key switch
         {
             "home" => Night ? "65ACFF" : "2476F4",
+            "calendar" => Night ? "72C1FC" : "2276CC",
+            "countdowns" => Night ? "FFB272" : "DB7021",
             "focus" => Night ? "AB91FF" : "7852ED",
             "star" => Night ? "FFBD50" : "CB6B0B",
             "tasks" => Night ? "44DCA2" : "0B9569",
@@ -59,7 +61,7 @@ internal static class IconKit
     internal static FrameworkElement Icon(string key, double size, string color) => Symbol(key, size, BrushOf(color));
     internal static FrameworkElement Symbol(string name, double size, Brush ink, bool filledModule = false)
     {
-        bool navigation = name is "home" or "focus" or "tasks" or "favorites" or "reports" or "transfer" or "widgets" or "settings"
+        bool navigation = name is "home" or "calendar" or "countdowns" or "focus" or "tasks" or "favorites" or "reports" or "transfer" or "widgets" or "settings"
             || filledModule && name is ("star" or "folder");
         var asset = IOPath.Combine(navigation ? "Navigation" : "Symbols", name + ".svg");
         if (!shapes.TryGetValue(asset, out var source))

@@ -80,6 +80,7 @@ internal data class GlassContext(val style: String, val dark: Boolean, val backd
 internal val LocalGlass = staticCompositionLocalOf<GlassContext> { error("Caja glass context is missing") }
 
 private fun tabLabel(page: String) = when (page) {
+    "calendar" -> "日历"
     "tasks" -> "待办"
     "focus" -> "专注"
     "reports" -> "周报"
@@ -91,6 +92,8 @@ private fun tabLabel(page: String) = when (page) {
 
 private fun tabIcon(page: String, active: Boolean): ImageVector = when (page) {
     "home" -> if (active) Icons.Filled.Home else Icons.Outlined.Home
+    "calendar" -> Glyph.Calendar.vector
+    "countdowns" -> Glyph.Hourglass.vector
     "tasks" -> Icons.Filled.Checklist
     "reports" -> if (active) Icons.Filled.Description else Icons.Outlined.Description
     "focus" -> if (active) Icons.Filled.Timer else Icons.Outlined.Timer
@@ -206,10 +209,10 @@ internal fun Title(label: String, detail: String? = null) {
 }
 
 @Composable
-internal fun Panel(content: @Composable ColumnScope.() -> Unit) {
+internal fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(22.dp)
-    Column(Modifier.fillMaxWidth().clip(shape).background(colors.surface).border(1.dp, colors.outlineVariant, shape)
+    Column(modifier.fillMaxWidth().clip(shape).background(colors.surface).border(1.dp, colors.outlineVariant, shape)
         .padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
 }
 

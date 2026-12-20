@@ -3,7 +3,8 @@ using System.Text.Json;
 
 namespace Caja.Local;
 
-public record TodoItem(string Id, string Title, bool Done, bool Star, string Category, string Note, DateTimeOffset Created, DateTimeOffset? Completed = null);
+public record TodoItem(string Id, string Title, bool Done, bool Star, string Category, string Note, DateTimeOffset Created, DateTimeOffset? Completed = null,
+    DateOnly? DueDate = null, TimeSlot? Slot = null);
 public record Allocation(string Id, int Weight)
 {
     public string? Color { get; init; }

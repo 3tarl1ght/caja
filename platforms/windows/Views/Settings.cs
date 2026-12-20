@@ -175,7 +175,7 @@ internal sealed partial class MainWindow
             backup.Children.Add(Split(choices, Btn("还原", () => Restore(files[choices.SelectedIndex]))));
         }
         backup.Children.Add(Btn("打开资料目录", OpenFolder, "folder", false, true));
-        var about = Card(Col(10, RowOf(8, IconKit.Mark(32), Txt("Caja   0.2.12   ·   Windows 离线版", 15, Ink, true)),
+        var about = Card(Col(10, RowOf(8, IconKit.Mark(32), Txt("Caja   0.2.13   ·   Windows 离线版", 15, Ink, true)),
             Txt("无需账号，所有资料保存在这台电脑。有桌面组件或正在计时时，关闭主窗口会收进系统托盘。右键托盘图标可完全退出。", 13, Muted, false, true),
             Txt("官方安装包限个人非商业使用。", 12, Muted)));
         var left = Col(16, appearance, Card(navigation)); var right = Col(16, ai, Card(backup), about);
@@ -201,7 +201,7 @@ internal sealed partial class MainWindow
             var date = File.GetLastWriteTime(path);
             using var locked = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
             var summary = app.Store.Inspect(path);
-            if (!await Show(Dialog("还原本机资料？", $"备份时间  {date:yyyy 年 M 月 d 日 HH:mm:ss}\n\n待办 {summary.Tasks} 项、计划 {summary.Plans} 份、专注记录 {summary.Sessions} 条、收藏 {summary.Favorites} 条、报告 {summary.Reports} 份，另有 {summary.DailyCompletions} 条完成记录和 {summary.DailyNotes} 篇每日正文。\n\n当前资料会先自动备份。临时中转与设备设置保持不变。", "备份并还原"))) return;
+            if (!await Show(Dialog("还原本机资料？", $"备份时间  {date:yyyy 年 M 月 d 日 HH:mm:ss}\n\n待办 {summary.Tasks} 项、计划 {summary.Plans} 份、倒计时 {summary.Countdowns} 项、专注记录 {summary.Sessions} 条、收藏 {summary.Favorites} 条、报告 {summary.Reports} 份，另有 {summary.DailyCompletions} 条完成记录和 {summary.DailyNotes} 篇每日正文。\n\n当前资料会先自动备份。临时中转与设备设置保持不变。", "备份并还原"))) return;
             if (app.Timer.Active != null) { Notify("计时已开始，已取消还原"); return; }
             app.Store.Backup(BackupName()); app.Store.Restore(path);
             app.SelectDate(AppServices.Today); Notify("本机资料已恢复，原资料已备份");

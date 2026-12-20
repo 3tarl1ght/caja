@@ -6,7 +6,7 @@ internal sealed partial class MainWindow
     string query = "", category = "";
     int status;
     double scrollOffset;
-    async void EditTask(TodoItem? task = null, bool fromSticker = false)
+    async void EditTask(TodoItem? task = null, bool fromSticker = false, DateOnly? seed = null, TimeSlot? seededSlot = null)
     {
         var title = Field("要做什么？", task?.Title ?? "", 250, plain: fromSticker);
         AutomationProperties.SetAutomationId(title, "TaskTitle");
@@ -26,8 +26,9 @@ internal sealed partial class MainWindow
         var warning = Txt("", 13, Night ? "FF9B89" : "C13323", wrap: true);
         warning.Visibility = Visibility.Collapsed;
         var star = new CheckBox { Content = "标为重要", IsChecked = task?.Star ?? page == "star" };
+        var schedule = new TaskSchedule(seed ?? task?.DueDate, seed != null ? seededSlot : task?.Slot);
         var box = Col(10, Txt("事项", 13, Muted), title, Txt("备注", 13, Muted), detail,
-            Txt("分类", 13, Muted), group, warning, star);
+            Txt("分类", 13, Muted), group, schedule.View, warning, star);
         var dialog = Dialog(task == null ? "新建待办" : "编辑待办", box, task == null ? "添加" : "保存");
         if (task != null) dialog.SecondaryButtonText = "删除";
         dialog.Opened += (_, _) => title.Focus(FocusState.Programmatic);
@@ -39,6 +40,11 @@ internal sealed partial class MainWindow
                 title.PlaceholderText = "请填写事项"; title.Focus(FocusState.Programmatic); e.Cancel = true;
                 return;
             }
+            if (!schedule.Read())
+            {
+                warning.Text = "请输入有效的起止时间，例如 09:00 至 09:30，起止时间不能相同";
+                warning.Visibility = Visibility.Visible; e.Cancel = true; return;
+            }
             try { chosenCategory = app.ResolveCategory(group.Text); }
             catch (ArgumentException error) { warning.Text = error.Message; warning.Visibility = Visibility.Visible; e.Cancel = true; }
         };
@@ -46,7 +52,7 @@ internal sealed partial class MainWindow
         if (await Show(dialog))
         {
             var item = task ?? new TodoItem(Guid.NewGuid().ToString("N"), "", false, false, "", "", DateTimeOffset.Now);
-            app.Save(item with { Title = title.Text.Trim(), Star = star.IsChecked == true, Note = detail.Text.Trim(), Category = chosenCategory });
+            app.Save(item with { Title = title.Text.Trim(), Star = star.IsChecked == true, Note = detail.Text.Trim(), Category = chosenCategory, DueDate = schedule.Date, Slot = schedule.Slot });
             if (page is "tasks" or "star") { status = 0; query = ""; category = ""; scrollOffset = 0; }
             Notify(task == null ? "已添加待办" : "已保存");
         }
@@ -66,6 +72,8 @@ internal sealed partial class MainWindow
         var text = Txt(title, 14, task.Done ? Muted : Ink);
         if (task.Done) text.TextDecorations = global::Windows.UI.Text.TextDecorations.Strikethrough;
         var detail = Col(3, text);
+        if (!simple && task.DueDate is { } date)
+            detail.Children.Add(Txt($"{date:yyyy年M月d日}  {task.Slot?.Label ?? "全天"}", 12, Muted));
         if (!simple && task.Note.Length > 0) detail.Children.Add(Txt(task.Note.ReplaceLineEndings(" "), 12, Muted));
         var h = Hit(detail, () => EditTask(task), "编辑 " + title, true); h.Padding = new(5, 6, 4, 6);
         var tools = RowOf(5);

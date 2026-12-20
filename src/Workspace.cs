@@ -19,7 +19,7 @@ public interface IWorkspace : IDisposable
     void Restore(string source);
 }
 public record BackupSummary(int Tasks, int Plans, int Favorites, int Reports, int Sessions,
-    int DailyCompletions = 0, int DailyNotes = 0);
+    int DailyCompletions = 0, int DailyNotes = 0, int Countdowns = 0);
 // An optional host owns all device discovery, credentials, transports and UI.
 // The disconnected composition root doesn't load external assemblies.
 public interface IWorkspaceExtension : IDisposable
@@ -137,7 +137,7 @@ public sealed class Workspace : IWorkspace, IDisposable
         }
         finally { if (File.Exists(stage)) File.Delete(stage); }
     }
-    const string RestoredCollections = "('tasks','task-categories','plans','work','favorites','reports','daily','report-notes')";
+    const string RestoredCollections = "('tasks','task-categories','plans','countdowns','work','favorites','reports','daily','report-notes')";
 
     // Use the same validated snapshot for preview and restore. Older backups contain
     // timestamps on tasks but no daily rows. Rebuild those before the atomic write.
@@ -168,9 +168,10 @@ public sealed class Workspace : IWorkspace, IDisposable
             var task = d.Bucket == "tasks" ? JsonSerializer.Deserialize<TodoItem>(json) : null;
             bool ok = d.Bucket switch
             {
-                "tasks" => task is { Title: not null, Category: not null, Note: not null } && task.Id == d.Id,
+                "tasks" => task is { Title: not null, Category: not null, Note: not null } && task.Id == d.Id && Agenda.Valid(task),
                 TaskCategory.Bucket => JsonSerializer.Deserialize<TaskCategory>(json) is { } category
                     && category.Name == d.Id && TaskCategory.IsValid(category.Name),
+                Countdown.Bucket => JsonSerializer.Deserialize<Countdown>(json) is { Valid: true } timer && timer.Id == d.Id,
                 "plans" => JsonSerializer.Deserialize<Plan>(json) is { Tasks: not null, Blocks: not null, Periods: not null } p && p.Key == d.Id && Planner.Compute(p).Focus > 0,
                 "work" => JsonSerializer.Deserialize<WorkLog>(json) is { Seconds: > 0 },
                 "reports" => JsonSerializer.Deserialize<ReportEntry>(json) is { Kind: not null, Sources: not null, Body: not null } r && r.Id == d.Id,
@@ -193,7 +194,7 @@ public sealed class Workspace : IWorkspace, IDisposable
         var docs = ReadSnapshot(source);
         int Count(string kind) => docs.Count(d => d.Bucket == kind);
         return new(Count("tasks"), Count("plans"), Count("favorites"), Count("reports"), Count("work"),
-            Count(DailyRecord.Bucket), Count(DailyReportNote.Bucket));
+            Count(DailyRecord.Bucket), Count(DailyReportNote.Bucket), Count(Countdown.Bucket));
     }
     public void Restore(string source)
     {

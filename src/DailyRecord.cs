@@ -56,6 +56,7 @@ public sealed class DailyHistory
 
     public void SaveDetails(TodoItem task, string? categoryToKeep = null)
     {
+        if (!Agenda.Valid(task)) throw new ArgumentException("待办时段无效");
         // A widget can complete a task while its edit dialog is still open.
         var current = store.Get<TodoItem>("tasks", task.Id);
         var edit = Workspace.Edit.Save("tasks", task.Id, task with { Done = current?.Done ?? false, Completed = current?.Completed });

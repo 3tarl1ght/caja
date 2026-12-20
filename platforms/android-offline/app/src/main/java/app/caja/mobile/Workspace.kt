@@ -16,12 +16,12 @@ internal const val MaxTasks = 5000
 internal const val MaxCategories = 300
 internal val CategoryColors = listOf("blue", "orange", "green", "red", "purple", "pink", "teal", "graphite")
 internal val DefaultDock = listOf("home", "tasks", "reports")
-internal val DockChoices = listOf("home", "tasks", "reports", "focus", "favorites", "transfer", "categories")
+internal val DockChoices = listOf("home", "tasks", "reports", "focus", "favorites", "transfer", "categories", "calendar", "countdowns")
 
 internal data class Task(
     val id: String, val title: String, val notes: String, val categoryId: String?,
     val done: Boolean, val doneAt: Long?, val dueDate: String?, val important: Boolean,
-    val order: Long, val createdAt: Long, val updatedAt: Long, val deletedAt: Long? = null,
+    val order: Long, val createdAt: Long, val updatedAt: Long, val deletedAt: Long? = null, val slot: TimeSlot? = null,
 )
 
 internal data class Category(
@@ -145,31 +145,51 @@ internal data class Snapshot(
     val workspace: Workspace = Workspace(), val reports: Map<String, String> = emptyMap(),
     val favorites: List<Note> = emptyList(), val transfer: List<Note> = emptyList(),
     val focusMinutes: Int = 30, val focusLog: Map<String, Int> = emptyMap(), val timer: FocusTimer? = null,
+    val countdowns: List<Countdown> = emptyList(),
     val dark: Boolean = false, val style: String = "liquid", val dock: List<String> = DefaultDock,
 )
 
-private fun Snapshot.toJson() = JSONObject()
+internal fun Snapshot.toJson() = JSONObject()
     .put("version", 1).put("workspace", workspace.toJson())
     .put("reports", JSONObject(reports)).put("favorites", noteList(favorites)).put("transfer", noteList(transfer))
     .put("focusMinutes", focusMinutes).put("focusLog", JSONObject(focusLog))
     .put("timer", timer?.let { JSONObject().put("deadline", it.deadline ?: JSONObject.NULL).put("remaining", it.remaining).put("planned", it.planned) } ?: JSONObject.NULL)
+    .put("slots", JSONObject().also { slots ->
+        workspace.activeTasks.forEach { task -> task.slot?.let {
+            slots.put(task.id, JSONObject().put("start", it.start).put("end", it.end))
+        } }
+    })
+    .put("countdowns", JSONArray(countdowns.map {
+        JSONObject().put("id", it.id).put("title", it.title).put("created", it.created).put("target", it.target)
+    }))
     .put("dark", dark).put("style", style).put("dock", JSONArray(dock))
 
 private fun noteList(list: List<Note>) = JSONArray(list.map {
     JSONObject().put("id", it.id).put("text", it.text).put("expiresAt", it.expiresAt ?: JSONObject.NULL)
 })
 
-private fun readSnapshot(o: JSONObject): Snapshot {
+internal fun readSnapshot(o: JSONObject): Snapshot {
     require(o.getInt("version") == 1) { "此资料版本需要新版 Caja" }
     val dock = o.optJSONArray("dock")?.let { list -> List(list.length(), list::getString) }
     val reports = o.getJSONObject("reports")
     val logs = o.getJSONObject("focusLog")
     val timer = o.optJSONObject("timer")?.let { FocusTimer(it.nullStamp("deadline"), it.getInt("remaining"), it.getInt("planned")) }
     fun notes(key: String) = o.getJSONArray(key).items(500).map { Note(it.getString("id"), it.getString("text"), it.nullStamp("expiresAt")) }
+    val workspace = Workspace.parse(o.getJSONObject("workspace"))
+    val slots = o.optJSONObject("slots")
+    val tasks = workspace.tasks.map { task ->
+        val slot = slots?.optJSONObject(task.id)
+        if (slot == null || task.dueDate == null) task
+        else task.copy(slot = TimeSlot(slot.getInt("start"), slot.getInt("end")))
+    }
     return Snapshot(
-        Workspace.parse(o.getJSONObject("workspace")), reports.keys().asSequence().associateWith(reports::getString),
+        workspace.copy(tasks = tasks), reports.keys().asSequence().associateWith(reports::getString),
         notes("favorites"), notes("transfer"), o.optInt("focusMinutes", 30).coerceIn(5, 180),
-        logs.keys().asSequence().associateWith(logs::getInt), timer, o.optBoolean("dark"),
+        logs.keys().asSequence().associateWith(logs::getInt), timer,
+        o.optJSONArray("countdowns")?.items(MaxCountdowns)?.map {
+            Countdown(it.requiredText("id", 80), it.requiredText("title", 80),
+                requireNotNull(it.nullStamp("created")), requireNotNull(it.nullStamp("target")))
+        }.orEmpty(), o.optBoolean("dark"),
         if (o.optString("style") == "coui") "coui" else "liquid",
         dock?.takeIf { it.size == 3 && it.toSet().size == 3 && it.all(DockChoices::contains) } ?: DefaultDock,
     )

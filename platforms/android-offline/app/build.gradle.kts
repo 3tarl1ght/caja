@@ -11,8 +11,8 @@ android {
         applicationId = "app.caja.mobile.offline"
         minSdk = 31
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.2.12"
+        versionCode = 4
+        versionName = "0.2.13"
     }
 
     buildTypes {
@@ -38,4 +38,6 @@ dependencies {
     implementation("io.github.kyant0:backdrop:2.0.1")
     implementation("io.github.kyant0:shapes:1.2.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

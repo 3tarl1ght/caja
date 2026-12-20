@@ -110,7 +110,7 @@ $tree = [System.Windows.Automation.TreeScope]::Descendants
 $nameProperty = [System.Windows.Automation.AutomationElement]::NameProperty
 $buttonProperty = [System.Windows.Automation.PropertyCondition]::new(
     [System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button)
-$allNames = @('工作台','专注计划','重要事项','待办事项','文本收藏','周报记录','周期报告','临时中转','桌面组件','设置')
+$allNames = @('工作台','专注计划','日历计划','倒计时','重要事项','待办事项','文本收藏','周报记录','周期报告','临时中转','桌面组件','设置')
 function Wait-NavPredicate([scriptblock]$Probe,[string]$What) {
     $until = [DateTime]::UtcNow.AddSeconds(10)
     do {

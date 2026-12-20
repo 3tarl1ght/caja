@@ -5,15 +5,18 @@ internal record Preferences(bool Dark, string[] Order, string[] Hidden, string[]
 {
     public WorkspaceGradient? CustomGradient { get; init; }
     private static readonly string[] LegacyOrder = ["focus", "star", "tasks", "favorites", "reports", "transfer"];
-    public static Preferences Default => new(false, ["tasks", "focus", "star", "favorites", "reports", "transfer"], [], ["chart", "focus", "tasks"]);
+    public static Preferences Default => new(false, ["tasks", "calendar", "focus", "star", "countdowns", "favorites", "reports", "transfer"], [], ["chart", "focus", "tasks"]);
 
     public Preferences UpdateDefaults()
     {
+        var order = Order.ToList();
+        if (!order.Contains("calendar")) order.Insert(order.IndexOf("tasks") + 1, "calendar");
+        if (!order.Contains("countdowns")) order.Insert(order.IndexOf("star") + 1, "countdowns");
         var cards = Cards.Where(key => key != "recent").ToArray();
         var custom = CustomGradient?.Normalize();
         return this with
         {
-            Order = Order.SequenceEqual(LegacyOrder) ? Default.Order : Order,
+            Order = Order.SequenceEqual(LegacyOrder) ? Default.Order : order.ToArray(),
             Cards = cards.Length == 0 ? Default.Cards : cards,
             Background = Background == WorkspaceGradient.Key && custom != null ? WorkspaceGradient.Key : WorkspacePalette.Find(Background).Key,
             CustomGradient = custom

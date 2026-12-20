@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 
-internal data class TaskDraft(val original: Task?, val title: String, val notes: String, val category: String?, val day: String?, val important: Boolean)
+internal data class TaskDraft(val original: Task?, val title: String, val notes: String, val category: String?, val day: String?, val important: Boolean, val slot: TimeSlot? = null)
 internal data class CategoryDraft(val original: Category?, val name: String, val parent: String?, val color: String)
 
 internal fun Snapshot.saveTask(draft: TaskDraft): Snapshot {
@@ -41,11 +41,12 @@ internal fun Snapshot.saveTask(draft: TaskDraft): Snapshot {
         workspace.activeTasks.firstOrNull { it.id == previous.id } ?: error("待办已不存在")
     }
     require(old != null || workspace.tasks.size < MaxTasks) { "待办数量已达上限" }
+    require(draft.slot == null || draft.day != null) { "请选择日期" }
     val now = nextTimestamp(old?.updatedAt ?: 0)
     val category = draft.category?.takeIf { key -> workspace.activeCategories.any { it.id == key } }
     val item = Task(old?.id ?: freshId("todo"), title.take(200), draft.notes.trim().take(4000), category,
         old?.done ?: false, old?.doneAt, draft.day, draft.important,
-        old?.order ?: now, old?.createdAt ?: now, now)
+        old?.order ?: now, old?.createdAt ?: now, now, slot = draft.slot)
     return copy(workspace = workspace.copy(tasks = workspace.tasks.filterNot { it.id == item.id } + item))
 }
 
@@ -105,7 +106,7 @@ internal fun TaskRow(task: Task, workspace: Workspace, open: () -> Unit, toggle:
         Column(Modifier.weight(1f).pageClick(open)) {
             Text(task.title, fontWeight = FontWeight.Medium, textDecoration = if (task.done) TextDecoration.LineThrough else null)
             val path = workspace.parents(task.categoryId).joinToString(" / ") { it.name }
-            val detail = listOfNotNull(task.dueDate, path.takeIf { it.isNotEmpty() }).joinToString("  ·  ")
+            val detail = listOfNotNull(task.dueDate, task.slot?.label, path.takeIf { it.isNotEmpty() }).joinToString("  ·  ")
             if (detail.isNotEmpty()) Text(detail, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (task.important) PageIcon(Glyph.Star, Modifier.size(19.dp), "重要", Color(0xFFE9A021))
@@ -120,17 +121,6 @@ internal fun TaskListPage(
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<String?>(null) }
     val desired = query.trim()
-    val shown = data.activeTasks.filter {
-        (category == null || data.parents(it.categoryId).any { node -> node.id == category }) &&
-            (desired.isEmpty() || listOf(it.title, it.notes, data.parents(it.categoryId).joinToString { node -> node.name }).any { s ->
-                s.contains(desired, ignoreCase = true)
-            }) && when (status) {
-                1 -> !it.done
-                2 -> it.done
-                3 -> it.important
-                else -> true
-            }
-    }.sortedWith(compareBy<Task> { it.done }.thenByDescending { it.order })
     if (search) {
         Field(
             value = query, label = null, onChange = { query = it.take(200) },
@@ -155,10 +145,26 @@ internal fun TaskListPage(
             CategoryChoices(data, category, "全部分类") { category = it }
         }
     }
-    Panel {
-        if (shown.isEmpty()) Text(if (search) "没有匹配的待办" else "当前没有待办")
-        shown.take(100).forEach { task -> TaskRow(task, data, { select(task.id) }) { toggle(task) } }
-        if (shown.size > 100) Text("已显示前 100 项，可按分类或搜索缩小范围。", fontSize = 12.sp)
+    PageSwitch(status to category, motion = { from, to ->
+        if (to.first < from.first || (to.first == from.first && to.second == null))
+            PageMotion.Previous else PageMotion.Next
+    }) { (filterStatus, filterCategory) ->
+        val shown = data.activeTasks.filter {
+            (filterCategory == null || data.parents(it.categoryId).any { node -> node.id == filterCategory }) &&
+                (desired.isEmpty() || listOf(it.title, it.notes, data.parents(it.categoryId).joinToString { node -> node.name }).any { s ->
+                    s.contains(desired, ignoreCase = true)
+                }) && when (filterStatus) {
+                    1 -> !it.done
+                    2 -> it.done
+                    3 -> it.important
+                    else -> true
+                }
+        }.sortedWith(compareBy<Task> { it.done }.thenByDescending { it.order })
+        Panel {
+            if (shown.isEmpty()) Text(if (search) "没有匹配的待办" else "当前没有待办")
+            shown.take(100).forEach { task -> TaskRow(task, data, { select(task.id) }) { toggle(task) } }
+            if (shown.size > 100) Text("已显示前 100 项，可按分类或搜索缩小范围。", fontSize = 12.sp)
+        }
     }
 }
 
@@ -191,12 +197,15 @@ private fun CategoryChoices(data: Workspace, current: String?, first: String, ex
 }
 
 @Composable
-internal fun TaskEditor(data: Workspace, id: String, onSave: (TaskDraft) -> Unit, onDelete: (Task) -> Unit) {
+internal fun TaskEditor(data: Workspace, id: String, onSave: (TaskDraft) -> Unit, onDelete: (Task) -> Unit, seed: String? = null) {
     val old = data.activeTasks.firstOrNull { it.id == id }
     var title by rememberSaveable { mutableStateOf(old?.title.orEmpty()) }
     var notes by rememberSaveable { mutableStateOf(old?.notes.orEmpty()) }
     var category by rememberSaveable { mutableStateOf(old?.categoryId ?: data.defaultCategoryId) }
-    var date by rememberSaveable { mutableStateOf(if (old == null) today() else old.dueDate) }
+    var date by rememberSaveable { mutableStateOf(if (seed != null) seed.substringBefore(',') else if (old == null) today() else old.dueDate) }
+    val minute = seed?.substringAfter(',', "")?.toIntOrNull()
+    var start by rememberSaveable { mutableStateOf(if (seed != null) minute else old?.slot?.start) }
+    var end by rememberSaveable { mutableStateOf(if (seed != null) ((minute ?: 540) + 30) % 1440 else (old?.slot?.end ?: 570) % 1440) }
     var important by rememberSaveable { mutableStateOf(old?.important ?: false) }
     Field(title, "事项", { title = it.take(200) })
     Text("分类", fontWeight = FontWeight.SemiBold)
@@ -204,12 +213,13 @@ internal fun TaskEditor(data: Workspace, id: String, onSave: (TaskDraft) -> Unit
     Text("日期", fontWeight = FontWeight.SemiBold)
     val dates = listOf<String?>(today(), LocalDate.now().plusDays(1).toString(), null)
     Options(listOf("今天", "明天", "无日期"), dates.indexOf(date)) { date = dates[it] }
-    if (date !in dates) Text(date.orEmpty(), fontSize = 13.sp)
+    TaskScheduleFields(date, start, end, { date = it }, { start = it }, { end = it })
     Field(notes, "备注", { notes = it.take(4000) }, lines = 4)
     ChoiceChip("重要事项", important, star = true) { important = !important }
-    Action(if (old == null) "添加待办" else "保存待办", { onSave(TaskDraft(old, title, notes, category, date, important)) },
-        icon = if (old == null) Glyph.Add else Glyph.Check, primary = true, enabled = title.isNotBlank(), modifier = Modifier.fillMaxWidth())
-    if (old != null) Action("删除待办", { onDelete(old) }, Glyph.Delete)
+    Action(if (old == null) "添加待办" else "保存待办", { onSave(TaskDraft(old, title, notes, category, date, important,
+        if (date == null) null else start?.let { TimeSlot(it, if (end < it) end + 1440 else end) })) },
+        icon = if (old == null) Glyph.Add else Glyph.Check, primary = true, enabled = title.isNotBlank() && (date == null || start != end), modifier = Modifier.fillMaxWidth())
+    if (old != null && seed == null) Action("删除待办", { onDelete(old) }, Glyph.Delete)
 }
 
 @Composable

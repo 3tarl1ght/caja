@@ -7,14 +7,20 @@
 
 ## 开始使用
 
-在 [Caja 0.2.12 的 Assets](https://github.com/3tarl1ght/caja/releases/tag/v0.2.12) 中按设备下载对应文件即可。两端资料各自保存在本机。
+在 [Caja 0.2.13 的 Assets](https://github.com/3tarl1ght/caja/releases/tag/v0.2.13) 中按设备下载对应文件即可。两端资料各自保存在本机。
 
 | 平台 | 下载 | 使用方式 |
 | --- | --- | --- |
-| Windows 11 x64 | [便携版 ZIP](https://github.com/3tarl1ght/caja/releases/download/v0.2.12/Caja-0.2.12-windows-x64.zip) | 完整解压后运行 `Caja.exe`。已包含运行时，请保留同目录的其他文件。 |
-| Android 12 及以上 | [安装包 APK](https://github.com/3tarl1ght/caja/releases/download/v0.2.12/Caja-0.2.12-android.apk) | 在手机上直接安装，已有离线版可覆盖安装。[源码与构建说明](https://github.com/3tarl1ght/caja/tree/v0.2.12/platforms/android-offline) |
+| Windows 11 x64 | [便携版 ZIP](https://github.com/3tarl1ght/caja/releases/download/v0.2.13/Caja-0.2.13-windows-x64.zip) | 完整解压后运行 `Caja.exe`。已包含运行时，请保留同目录的其他文件。 |
+| Android 12 及以上 | [安装包 APK](https://github.com/3tarl1ght/caja/releases/download/v0.2.13/Caja-0.2.13-android.apk) | 在手机上直接安装，已有离线版可覆盖安装。[源码与构建说明](https://github.com/3tarl1ght/caja/tree/v0.2.13/platforms/android-offline) |
 
-两个文件的 SHA-256 值见[校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.2.12/SHA256SUMS.txt)。Windows 版暂未进行代码签名，系统可能显示未知发布者。请从本项目的 Releases 下载。
+两个文件的 SHA-256 值见[校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.2.13/SHA256SUMS.txt)。Windows 版暂未进行代码签名，系统可能显示未知发布者。请从本项目的 Releases 下载。
+
+### 日历计划与倒计时
+
+Windows 从侧栏进入「日历计划」，可把「待安排」中的待办拖到周视图。Android 从「更多」进入日历，默认显示三日，可将日历和倒计时固定到底栏。在日历里改期或勾选完成，待办列表会同步更新。
+
+两端都支持按目标日期和时间倒计时。Android 工作台新增今日待办、今日完成、已逾期和今日专注四张统计卡片。
 
 ### Windows 升级说明
 
@@ -64,7 +70,7 @@ $exe = '../artifacts/windows-x64/Caja.exe'
 ./tests/Corners-Windows.ps1 -Exe $exe
 ```
 
-[排程核心](https://github.com/3tarl1ght/caja/tree/v0.2.12/core) 使用 Rust 和 C ABI，`src` 包含计时、归档、存储与备份逻辑，`platforms/windows` 包含 WinUI 3 客户端和桌面组件。
+[排程核心](https://github.com/3tarl1ght/caja/tree/v0.2.13/core) 使用 Rust 和 C ABI，`src` 包含计时、归档、存储与备份逻辑，`platforms/windows` 包含 WinUI 3 客户端和桌面组件。
 
 ## 使用范围
 

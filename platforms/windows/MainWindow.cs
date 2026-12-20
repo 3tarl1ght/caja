@@ -21,6 +21,8 @@ internal sealed partial class MainWindow : Window
     readonly Dictionary<string, (string Name, string Icon)> modules = new()
     {
         ["home"] = ("工作台", "home"),
+        ["calendar"] = ("日历计划", "calendar"),
+        ["countdowns"] = ("倒计时", "countdowns"),
         ["focus"] = ("专注计划", "focus"),
         ["star"] = ("重要事项", "star"),
         ["tasks"] = ("待办事项", "tasks"),
@@ -122,6 +124,8 @@ internal sealed partial class MainWindow : Window
             if (closed || exiting) return;
             if (exitRequest.WaitOne(0)) { ExitApplication(); return; }
             app.Timer.Tick();
+            updateCountdowns?.Invoke();
+            updateCalendar?.Invoke();
             if (DateTime.Now >= hide) notice.Visibility = Visibility.Collapsed;
             if (File.Exists(Path.Combine(app.Folder, "activate"))) { File.Delete(Path.Combine(app.Folder, "activate")); Reveal(); }
             if (DateTime.Now >= cleanup)
@@ -235,12 +239,17 @@ internal sealed partial class MainWindow : Window
         if (!refresh) return;
         library?.FlushDay();
         updateClock = null;
+        updateCountdowns = null;
+        updateCalendar = null;
+        calendarTargets.Clear();
         library = page is "favorites" or "reports" or "transfer" ? new(app, this) : null;
         main.Child = page switch
         {
             "tasks" or "star" => TasksPage(),
             "categories" => CategoriesPage(),
             "focus" => PlansPage(),
+            "calendar" => CalendarPage(),
+            "countdowns" => CountdownsPage(),
             "settings" => SettingsPage(),
             "favorites" => library!.Favorites(),
             "reports" => library!.Reports(),

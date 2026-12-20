@@ -269,6 +269,46 @@ try
         Check(db.Get<string>("transfer", "tmp") is not null, "Backup changed live workspace");
     });
 
+    Test("calendar-layout-and-reschedule", (path, clock) =>
+    {
+        var overnight = tasks[0] with { DueDate = date, Slot = TimeSlot.Parse("23:45", "00:30") };
+        Check(overnight.Slot == new TimeSlot(1425, 1470), "Midnight duration lost");
+        Check(Agenda.Layout([overnight], date).Single() is { Start: 1425, End: 1440 }, "First day");
+        Check(Agenda.Layout([overnight], date.AddDays(1)).Single() is { Start: 0, End: 30 }, "Next day");
+        var moved = Agenda.Move(overnight, date, 540);
+        var next = Agenda.Move(tasks[1], date, 570);
+        var blocks = Agenda.Layout([moved, next, Agenda.Move(tasks[1], date, 600)], date);
+        Check(moved.Slot == new TimeSlot(540, 585) && moved.Id == overnight.Id, "Move must preserve duration and identity");
+        Check(blocks[0].Lanes == 2 && blocks[1].Lane == 1 && blocks[2].Lanes == 1, "Overlaps");
+        Check(Agenda.Move(moved, date, null).Slot == null && TimeSlot.Parse("08:30", "08:30") == null, "All-day or invalid time");
+        Check(!Agenda.Valid(tasks[0] with { Slot = next.Slot }), "Accepted a time without a date");
+        using var db = new Workspace(path, clock);
+        db.Put("tasks", moved.Id, moved);
+        db.Backup(path + ".copy");
+        db.Delete("tasks", moved.Id);
+        db.Restore(path + ".copy");
+        Check(db.Get<TodoItem>("tasks", moved.Id) == moved, "Restored task lost time");
+    });
+
+    Test("countdown-boundaries-and-restore", (path, clock) =>
+    {
+        using var db = new Workspace(path, clock);
+        var item = new Countdown("a", "假期", origin, origin.AddDays(1));
+        Check(item.Valid && item.Remaining(origin).TotalSeconds == 86400, "Wrong initial duration");
+        Check(item.Elapsed(origin.AddHours(12)) == .5 && item.Elapsed(origin.AddDays(-1)) == 0, "Progress incorrect");
+        Check(item.Remaining(item.Target.AddMilliseconds(-1)).Seconds == 1, "Early expiration");
+        Check(item.Remaining(item.Target.AddHours(2)) == TimeSpan.Zero && item.Elapsed(item.Target) == 1, "Expired timer");
+        db.Put(Countdown.Bucket, item.Id, item);
+        db.Backup(path + ".copy");
+        db.Delete(Countdown.Bucket, item.Id);
+        Check(db.Inspect(path + ".copy").Countdowns == 1, "Countdown missing in preview");
+        db.Restore(path + ".copy");
+        Check(db.Get<Countdown>(Countdown.Bucket, item.Id) == item, "Countdown lost on restore");
+        db.Put(Countdown.Bucket, item.Id, item with { Target = origin });
+        db.Backup(path + ".invalid");
+        Throws<InvalidDataException>(() => db.Restore(path + ".invalid"));
+    });
+
     Test("restore-replaces-documents-only", (path, clock) =>
     {
         using var db = new Workspace(path, clock);

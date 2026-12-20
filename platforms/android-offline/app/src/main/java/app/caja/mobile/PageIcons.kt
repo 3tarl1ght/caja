@@ -43,7 +43,11 @@ internal enum class Glyph(path: String, solid: Boolean = false, directional: Boo
     Delete("M3.5 6H20.5 M9 6V3H15V6 M5.5 6L6.5 19Q6.6 21 8.5 21H15.5Q17.4 21 17.5 19L18.5 6 M10 10V17 M14 10V17"),
     Star("M12 2L15 8.5L22 9.4L16.8 14.4L18.2 21.5L12 18L5.8 21.5L7.2 14.4L2 9.4L9 8.5Z", solid = true),
     Report("M7 3H17Q20 3 20 6V18Q20 21 17 21H7Q4 21 4 18V6Q4 3 7 3Z M8 8H16 M8 12H16 M8 16H13"),
-    Focus("M20 13.5A8 8 0 1 1 4 13.5A8 8 0 1 1 20 13.5Z M10 2H14 M12 2V5.5 M12 13.5L15 10 M18 7.5L20 5.5"),
+    Calendar("M6 5H18Q21 5 21 8V18Q21 21 18 21H6Q3 21 3 18V8Q3 5 6 5Z M8 3V7 M16 3V7 M3 10H21 M8 14H9 M14 14H15 M8 17H9"),
+    Hourglass("M5 3H19 M5 21H19 M7 3V6Q7 9 12 12Q17 15 17 18V21 M17 3V6Q17 9 12 12Q7 15 7 18V21"),
+     Edit("M4 16L16 4Q17 3 18 4L20 6Q21 7 20 8L8 20L3 21Z M14 6L18 10"),
+     Clock("M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12Z M12 7V12L15 14"),
+     Focus("M20 13.5A8 8 0 1 1 4 13.5A8 8 0 1 1 20 13.5Z M10 2H14 M12 2V5.5 M12 13.5L15 10 M18 7.5L20 5.5"),
     Favorite("M5 5Q5 3 7 3H17Q19 3 19 5V21L12 16.5L5 21Z"),
     Transfer("M3 8H20L15 3 M21 16H4L9 21"),
     Folder("M2 7Q2 5 4 5H9L12 8H20Q22 8 22 10V18Q22 20 20 20H4Q2 20 2 18Z M2 11H22"),
@@ -73,7 +77,7 @@ internal enum class Glyph(path: String, solid: Boolean = false, directional: Boo
         Transfer -> CouiIcons.Filled.Transfer
         Folder -> CouiIcons.Filled.Grid
         Layout -> CouiIcons.Filled.GridSliders
-        Focus, Star, Play, Stop, Pause, Check -> vector
+        Calendar, Hourglass, Edit, Clock, Focus, Star, Play, Stop, Pause, Check -> vector
     }
 }
 
