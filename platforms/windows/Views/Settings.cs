@@ -175,7 +175,7 @@ internal sealed partial class MainWindow
             backup.Children.Add(Split(choices, Btn("还原", () => Restore(files[choices.SelectedIndex]))));
         }
         backup.Children.Add(Btn("打开资料目录", OpenFolder, "folder", false, true));
-        var about = Card(Col(10, RowOf(8, IconKit.Mark(32), Txt("Caja   0.2.11   ·   Windows 离线版", 15, Ink, true)),
+        var about = Card(Col(10, RowOf(8, IconKit.Mark(32), Txt("Caja   0.2.12   ·   Windows 离线版", 15, Ink, true)),
             Txt("无需账号，所有资料保存在这台电脑。有桌面组件或正在计时时，关闭主窗口会收进系统托盘。右键托盘图标可完全退出。", 13, Muted, false, true),
             Txt("官方安装包限个人非商业使用。", 12, Muted)));
         var left = Col(16, appearance, Card(navigation)); var right = Col(16, ai, Card(backup), about);

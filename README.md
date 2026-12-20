@@ -7,16 +7,16 @@
 
 ## 开始使用
 
-[下载 Caja 0.2.11 合集](https://github.com/3tarl1ght/caja/releases/download/v0.2.11/Caja-0.2.11.zip)　[校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.2.11/SHA256SUMS.txt)
+[下载 Caja 0.2.12 合集](https://github.com/3tarl1ght/caja/releases/download/v0.2.12/Caja-0.2.12.zip)　[校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.2.12/SHA256SUMS.txt)
 
 Windows 和 Android 客户端在同一个 ZIP 中。下载后解压，按设备选择相应的文件夹。两端资料各自保存在本机。
 
 | 平台 | 使用方式 |
 | --- | --- |
-| Android 12 及以上 | 在手机上安装 `Android/Caja-0.2.11-android.apk`。已有离线版可直接覆盖安装。[源码与构建说明](platforms/android-offline/README.md) |
+| Android 12 及以上 | 在手机上安装 `Android/Caja-0.2.12-android.apk`。已有离线版可直接覆盖安装。[源码与构建说明](platforms/android-offline/README.md) |
 | Windows 11 x64 | 打开完整解压后的 `Windows-x64` 文件夹，运行 `Caja.exe`。便携版已包含运行时，请保留同目录的其他文件。 |
 
-可在 PowerShell 中运行 `Get-FileHash .\Caja-0.2.11.zip -Algorithm SHA256`，对照校验清单。Windows 版暂未进行代码签名，系统可能显示未知发布者。请从本项目的 Releases 下载。
+可在 PowerShell 中运行 `Get-FileHash .\Caja-0.2.12.zip -Algorithm SHA256`，对照校验清单。Windows 版暂未进行代码签名，系统可能显示未知发布者。请从本项目的 Releases 下载。
 
 ### Windows 升级说明
 
@@ -66,7 +66,7 @@ $exe = '../artifacts/windows-x64/Caja.exe'
 ./tests/Corners-Windows.ps1 -Exe $exe
 ```
 
-[排程核心](https://github.com/3tarl1ght/caja/tree/v0.2.11/core) 使用 Rust 和 C ABI，`src` 包含计时、归档、存储与备份逻辑，`platforms/windows` 包含 WinUI 3 客户端和桌面组件。
+[排程核心](https://github.com/3tarl1ght/caja/tree/v0.2.12/core) 使用 Rust 和 C ABI，`src` 包含计时、归档、存储与备份逻辑，`platforms/windows` 包含 WinUI 3 客户端和桌面组件。
 
 ## 使用范围
 

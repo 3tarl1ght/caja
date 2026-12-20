@@ -4,7 +4,7 @@
   <ImplicitUsings>enable</ImplicitUsings>
   <LangVersion>14.0</LangVersion>
   <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-  <Version>0.2.11</Version>
+  <Version>0.2.12</Version>
   <Company>Caja</Company>
   <Deterministic>true</Deterministic>
   <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>

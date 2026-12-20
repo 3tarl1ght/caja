@@ -53,6 +53,7 @@ import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
@@ -112,7 +113,7 @@ internal fun DockBar(
     } else null
     if (Build.VERSION.SDK_INT >= 34 && renderer != null) {
         NavigationBar(
-            modifier = modifier.fillMaxWidth(), backdrop = coui, renderer = renderer,
+            modifier = modifier.fillMaxWidth().singleActionDock(), backdrop = coui, renderer = renderer,
             items = pages.map { CouiNavigationItem(title = tabLabel(it), icon = tabIcon(it, false), selectedIcon = tabIcon(it, true)) },
             selectedIndex = selected, dark = style.dark,
             rightAction = CouiNavigationBarAction(icon = Icons.Filled.Add, contentDescription = "新建待办", onClick = onAdd),
@@ -148,6 +149,15 @@ internal fun DockBar(
         }
         DockAdd(onAdd)
     }
+}
+
+// COUI 17 reserves a 56 dp button and a 12 dp gap at each end, even without a start action.
+// Measure the original bar with that empty slot outside the viewport so tab hit boxes grow too.
+private fun Modifier.singleActionDock() = layout { measurable, constraints ->
+    val startSlot = 56.dp.roundToPx() + 12.dp.roundToPx()
+    val width = constraints.maxWidth
+    val bar = measurable.measure(constraints.copy(minWidth = width + startSlot, maxWidth = width + startSlot))
+    layout(width, bar.height) { bar.placeRelative(-startSlot, 0) }
 }
 
 @Composable
