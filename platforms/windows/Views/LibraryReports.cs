@@ -36,17 +36,12 @@ internal sealed partial class LibraryViews
         {
             Date = new DateTimeOffset(reportDate.ToDateTime(new TimeOnly(12, 0))),
             FirstDayOfWeek = global::Windows.Globalization.DayOfWeek.Monday,
-            Width = 154,
-            CornerRadius = new CornerRadius(13)
+            Width = 154
         };
         AutomationProperties.SetName(calendar, "选择报告所在日期");
         var contents = Column();
-        var search = new TextBox
-        {
-            Width = 212,
-            CornerRadius = new CornerRadius(13),
-            PlaceholderText = "查找历史版本或正文"
-        }.WithMenu();
+        var search = EditKit.Search("查找历史版本或正文");
+        search.Width = 212;
         AutomationProperties.SetName(search, "检索历史报告");
 
         Task Move(int by)
@@ -61,8 +56,7 @@ internal sealed partial class LibraryViews
 
         var title = Across(Label("周报记录", 30, true), ActionButton("今天", () => Move(0)),
             SmallButton("上一期", "left", () => Move(-1)), calendar, SmallButton("下一期", "right", () => Move(1)));
-        var segments = new Border { Background = BrushOf(Soft), CornerRadius = new(19), Child = tabs,
-            Padding = new(4), HorizontalAlignment = HorizontalAlignment.Left };
+        var segments = ControlGlass.SegmentTrack(tabs, 19, 4);
         var page = LibraryPage(title, Across(segments, search), contents);
         var history = Column();
         var reports = new List<ReportEntry>();
@@ -185,12 +179,12 @@ internal sealed partial class LibraryViews
             foreach (var kind in PeriodKinds)
             {
                 bool active = reportKind == kind;
-                var tab = Hit(Txt(KindName(kind), 13, active ? Ink : Muted, active), () => Choose(kind), KindName(kind));
+                var tab = Hit(Txt(KindName(kind), 13, active ? Ink : Muted, active), () => Choose(kind), KindName(kind),
+                    glassAtRest: active, cardSurface: true);
                 tab.Padding = new(15, 6, 15, 7); tab.CornerRadius = new(16);
                 AutomationProperties.SetAutomationId(tab, $"ReportTab-{kind}");
                 if (active)
                 {
-                    ControlGlass.Highlight(tab);
                     AutomationProperties.SetItemStatus(tab, "当前周期");
                     if (focus) tab.Loaded += (_, _) => tab.Focus(FocusState.Keyboard);
                 }
@@ -408,7 +402,7 @@ internal sealed partial class LibraryViews
             var check = new CheckBox { Content = caption, IsChecked = !nextMonth };
             var versions = new CajaChoice
             {
-                Width = 121, CornerRadius = new(11),
+                Width = 121,
                 ItemsSource = options.Select(VersionLabel).ToArray(),
                 SelectedIndex = 0
             };

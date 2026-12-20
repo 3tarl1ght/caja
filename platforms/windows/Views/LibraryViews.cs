@@ -194,9 +194,9 @@ internal sealed partial class LibraryViews(AppServices app, Window window)
 
     public FrameworkElement Favorites()
     {
-        var search = new TextBox { PlaceholderText = "搜索标题、正文、分类或来源", CornerRadius = new CornerRadius(9) }.WithMenu();
+        var search = EditKit.Search("搜索标题、正文、分类或来源");
         AutomationProperties.SetName(search, "搜索收藏");
-        var categories = new CajaChoice { Width = 164, CornerRadius = new CornerRadius(9) };
+        var categories = new CajaChoice { Width = 164 };
         AutomationProperties.SetName(categories, "筛选分类");
         var count = Hint("");
         var list = Column();

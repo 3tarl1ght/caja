@@ -1,18 +1,22 @@
 using Caja.Local;
 namespace Caja.Windows;
 
-internal record Preferences(bool Dark, string[] Order, string[] Hidden, string[] Cards)
+internal record Preferences(bool Dark, string[] Order, string[] Hidden, string[] Cards, string Background = "mist")
 {
+    public WorkspaceGradient? CustomGradient { get; init; }
     private static readonly string[] LegacyOrder = ["focus", "star", "tasks", "favorites", "reports", "transfer"];
     public static Preferences Default => new(false, ["tasks", "focus", "star", "favorites", "reports", "transfer"], [], ["chart", "focus", "tasks"]);
 
     public Preferences UpdateDefaults()
     {
         var cards = Cards.Where(key => key != "recent").ToArray();
+        var custom = CustomGradient?.Normalize();
         return this with
         {
             Order = Order.SequenceEqual(LegacyOrder) ? Default.Order : Order,
-            Cards = cards.Length == 0 ? Default.Cards : cards
+            Cards = cards.Length == 0 ? Default.Cards : cards,
+            Background = Background == WorkspaceGradient.Key && custom != null ? WorkspaceGradient.Key : WorkspacePalette.Find(Background).Key,
+            CustomGradient = custom
         };
     }
 }
@@ -28,6 +32,7 @@ internal sealed class AppServices
     public Action<string> Navigate { get; set; } = delegate { };
     public Action<string> Toast { get; set; } = delegate { };
     public Action CreateTask { get; set; } = delegate { };
+    public Action CreateTaskFromSticker { get; set; } = delegate { };
     public Action Refresh { get; set; } = delegate { };
     public void Settings() => Open("settings");
     public void Notify(string message) => Toast(message);
@@ -39,35 +44,55 @@ internal sealed class AppServices
     public Schedule Schedule { get; private set; }
     public IReadOnlyList<TodoItem> Tasks { get; private set; }
     readonly DailyHistory daily;
+    readonly TaskCategories taskCategories;
+    bool editingCategories;
+    public string[] Categories => taskCategories.Names(Tasks);
     List<WorkLog>? history;
     public AppServices(string folder, IWorkspace store, IReportModel model)
     {
         Folder = folder; Store = store; Model = model;
         Timer = new(Store);
         daily = new(Store);
+        taskCategories = new(Store);
         Tasks = Store.List<TodoItem>("tasks");
         var saved = Store.Get<Preferences>("ui", "desktop");
         Preferences = saved?.UpdateDefaults() ?? Preferences.Default;
-        if (saved != null && (!saved.Order.SequenceEqual(Preferences.Order) || !saved.Cards.SequenceEqual(Preferences.Cards)))
+        if (saved != null && (!saved.Order.SequenceEqual(Preferences.Order) || !saved.Cards.SequenceEqual(Preferences.Cards)
+            || saved.Background != Preferences.Background || saved.CustomGradient != Preferences.CustomGradient))
             Store.Put("ui", "desktop", Preferences);
         Date = Timer.Active?.Plan.Date ?? Today;
         Plan = Load(Date); Schedule = Planner.Compute(Plan);
         Store.Committed += c =>
         {
-            if (c.Collection == "tasks") Tasks = Store.List<TodoItem>("tasks");
+            if (c.Collection == "tasks" && !editingCategories) Tasks = Store.List<TodoItem>("tasks");
             if (c.Collection == "work") history = null;
         };
         Timer.Reminder += s => Notify(s);
         Timer.Changed += () => Refresh();
     }
-    public void Configure(Preferences prefs)
+    public void Configure(Preferences prefs, bool refresh = true)
     {
-        Store.Put("ui", "desktop", prefs); Preferences = prefs; Refresh();
+        Store.Put("ui", "desktop", prefs);
+        Preferences = prefs;
+        if (refresh) Refresh();
     }
     public IReadOnlyList<string> Done(DateOnly date) => daily.Done(date);
     public IReadOnlyList<DateOnly> DoneDates => daily.Dates;
     public int Focused(DateOnly date) => Timer.Seconds(date, history ??= Store.List<WorkLog>("work")) / 60;
-    public void Save(TodoItem item) { daily.SaveDetails(item); Refresh(); }
+    public string ResolveCategory(string name) => taskCategories.Resolve(name, Tasks);
+    public void Save(TodoItem item)
+    {
+        daily.SaveDetails(item, item.Category);
+        Refresh();
+    }
+    public void ChangeCategory(string? original, string? replacement)
+    {
+        editingCategories = true;
+        try { taskCategories.Change(original, replacement); }
+        finally { editingCategories = false; }
+        Tasks = Store.List<TodoItem>("tasks");
+        Refresh();
+    }
     public void Toggle(string id) { daily.Toggle(id); Refresh(); }
     public void Remove(TodoItem task)
     {

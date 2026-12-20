@@ -101,6 +101,17 @@ internal static class TileDesktop
     public static void Lower(nint hwnd) =>
         SetWindowPos(hwnd, 1 /* HWND_BOTTOM */, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010);
 
+    internal static bool HasLiveWallpaper()
+    {
+        foreach (var name in new[] { "wallpaper32", "wallpaper64", "Lively" })
+        {
+            var processes = System.Diagnostics.Process.GetProcessesByName(name);
+            foreach (var process in processes) process.Dispose();
+            if (processes.Length > 0) return true;
+        }
+        return false;
+    }
+
     public static string? WallpaperPath()
     {
         var buffer = new StringBuilder(2048);

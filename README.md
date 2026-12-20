@@ -13,10 +13,10 @@
 
 | 下载 | 使用方式 |
 | --- | --- |
-| [便携版](https://github.com/3tarl1ght/caja/releases/download/v0.2.8/Caja-0.2.8-windows-x64.zip) | 完整解压后运行 `Caja.exe`，请保留同目录的其他文件 |
-| [校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.2.8/SHA256SUMS.txt) | 在 PowerShell 中运行 `Get-FileHash .\Caja-0.2.8-windows-x64.zip -Algorithm SHA256`，对照同名文件的校验值 |
+| [便携版](https://github.com/3tarl1ght/caja/releases/download/v0.2.9/Caja-0.2.9-windows-x64.zip) | 完整解压后运行 `Caja.exe`，请保留同目录的其他文件 |
+| [校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.2.9/SHA256SUMS.txt) | 在 PowerShell 中运行 `Get-FileHash .\Caja-0.2.9-windows-x64.zip -Algorithm SHA256`，对照同名文件的校验值 |
 
-0.2.8 暂未进行 Windows 代码签名，系统可能显示未知发布者。请从本项目的 Releases 下载。
+0.2.9 暂未进行 Windows 代码签名，系统可能显示未知发布者。请从本项目的 Releases 下载。
 
 **从旧版升级**　请先保存编辑并在设置中备份资料，退出旧版 Caja（包括托盘中的实例）。将 ZIP 完整解压到新文件夹后运行 Caja.exe。首次启动会尝试导入旧版资料，原目录中的文件会保留。
 
@@ -85,7 +85,7 @@ $exe = '../artifacts/windows-x64/Caja.exe'
 ./tests/Corners-Windows.ps1 -Exe $exe
 ```
 
-[排程核心](https://github.com/3tarl1ght/caja/tree/v0.2.8/core) 使用 Rust 和 C ABI，`src` 包含计时、归档、存储与备份逻辑，`platforms/windows` 包含 WinUI 3 客户端和桌面组件。
+[排程核心](https://github.com/3tarl1ght/caja/tree/v0.2.9/core) 使用 Rust 和 C ABI，`src` 包含计时、归档、存储与备份逻辑，`platforms/windows` 包含 WinUI 3 客户端和桌面组件。
 
 ## 使用范围
 

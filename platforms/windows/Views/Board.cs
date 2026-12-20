@@ -7,9 +7,6 @@ internal sealed partial class MainWindow
 {
     int days = 7;
     bool counts;
-    readonly string[] lightSeries = ["393B3D", "58AB98", "9685BA", "D58482", "6D9190", "95AB6F"];
-    readonly string[] darkSeries = ["E3E4E5", "6FC8B6", "AA98DC", "EB9796", "80A8AC", "B2C98E"];
-    string[] colors => Night ? darkSeries : lightSeries;
     static readonly Dictionary<string, string> cardNames = new() { { "chart", "趋势图" }, { "focus", "专注计划" }, { "tasks", "待办事项" } };
     FrameworkElement Board()
     {
@@ -74,12 +71,14 @@ internal sealed partial class MainWindow
         var seg = RowOf(0);
         foreach (int n in new[] { 7, 30 })
         {
-            var b = Hit(Txt($"近 {n} 天", 12, n == days ? Ink : Muted, n == days), () => { days = n; Draw(); }, $"近 {n} 天");
+            bool active = n == days;
+            var b = Hit(Txt($"近 {n} 天", 12, active ? Ink : Muted, active), () => { days = n; Draw(); },
+                $"近 {n} 天", glassAtRest: active, cardSurface: true);
             b.Padding = new(11, 4, 11, 5); b.CornerRadius = new(15);
-            if (n == days) ControlGlass.Highlight(b);
+            if (active) AutomationProperties.SetItemStatus(b, "已选择");
             seg.Children.Add(b);
         }
-        var tabs = new Border { CornerRadius = new(17), Background = BrushOf(Soft), Padding = new(3), Child = seg };
+        var tabs = ControlGlass.SegmentTrack(seg, 17, 3);
         int total = series.Sum();
         var labels = RowOf(14, Txt(Format(total), 26, Ink, true), Txt("日均 " + Format((int)Math.Round((double)total / days)), 13, Muted));
         var plot = new Canvas { MinHeight = 126, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
@@ -143,10 +142,12 @@ internal sealed partial class MainWindow
         var p = app.Plan; var s = app.Schedule; var clock = app.Clock;
         var title = Split(DetailLink("专注计划", "focus"), RowOf(6, Glyph("clock", 13, Muted), Txt((app.Date == AppServices.Today ? "" : app.Date.ToString("M/d  ")) + TimeText(s.Start) + " – " + TimeText(s.End), 12, Muted)));
         int total = s.Focus + s.Rest + s.Gap;
+        var colors = new PlanColors(p);
         var slices = new List<(string title, int n, string color)>();
-        for (int i = 0; i < p.Tasks.Length; i++) slices.Add((TaskName(p.Tasks[i].Id), s.Minutes[i], colors[i % colors.Length]));
-        if (slices.Count == 0) slices.Add(("自由专注", s.Focus, colors[0]));
-        if (s.Gap + s.Rest > 0) slices.Add(("休息", s.Rest + s.Gap, RestBlue));
+        for (int i = 0; i < p.Tasks.Length; i++) slices.Add((TaskName(p.Tasks[i].Id), s.Minutes[i], colors.Tasks[i].Hex));
+        if (slices.Count == 0) slices.Add(("自由专注", s.Focus, colors.FreeFocus.Hex));
+        int rest = s.Gap + s.Rest;
+        if (rest > 0) slices.Add(("休息", rest, colors.Rest.Hex));
         var ring = FocusDial.Draw(slices, total);
         var number = Txt(total.ToString(), 26, Ink, true); number.HorizontalAlignment = HorizontalAlignment.Center;
         var note = Txt("总时长 · 分钟", 11, Muted); note.HorizontalAlignment = HorizontalAlignment.Center;
@@ -159,11 +160,14 @@ internal sealed partial class MainWindow
             updateClock();
         }
         var legend = Col(13); legend.VerticalAlignment = VerticalAlignment.Center;
-        var shown = slices.Count <= 4 ? slices : slices.Take(3).Append(("其他", slices.Skip(3).Sum(s => s.n), Muted)).ToList();
+        int visibleTasks = rest > 0 ? 2 : 3;
+        var shown = slices.Count <= 4 ? slices : slices.Take(visibleTasks)
+            .Append(("其他", total - rest - slices.Take(visibleTasks).Sum(s => s.n), Muted)).ToList();
+        if (slices.Count > 4 && rest > 0) shown.Add(slices[^1]);
         foreach (var (label, n, color) in shown)
         {
             var name = Txt(label, 13); name.Margin = new(14, 0, 0, 0);
-            var left = new Grid(); var dot = Dot(color); dot.HorizontalAlignment = HorizontalAlignment.Left; left.Children.Add(dot); left.Children.Add(name);
+            var left = new Grid(); var dot = PlanColorDot(color); dot.HorizontalAlignment = HorizontalAlignment.Left; left.Children.Add(dot); left.Children.Add(name);
             legend.Children.Add(Split(left, Txt($"{n} 分", 13, Ink, true)));
         }
         var area = Split(new Viewbox { Child = ring, MaxHeight = 167 }, legend, null, 17); area.ColumnDefinitions[1].Width = new(1.28, GridUnitType.Star);

@@ -183,6 +183,36 @@ try
               "Expiry removal is not idempotent");
     });
 
+    Test("category-lifecycle-and-backup", (path, clock) =>
+    {
+        using var db = new Workspace(path, clock);
+        var groups = new TaskCategories(db);
+        var diary = new DailyHistory(db, clock);
+        db.Put("tasks", tasks[0].Id, tasks[0] with { Category = "旧分类" });
+        groups.Change(null, "待安排");
+        Check(groups.Names(db.List<TodoItem>("tasks")).ToHashSet().SetEquals(["旧分类", "待安排"]),
+            "Missing legacy or empty category");
+        Throws<ArgumentException>(() => groups.Change(null, "  待安排  "));
+        Throws<ArgumentException>(() => groups.Change(null, "全部分类"));
+        diary.SaveDetails(tasks[1] with { Category = "Work" }, "Work");
+        Check(groups.Resolve("work", db.List<TodoItem>("tasks")) == "Work", "Case variant created a second category");
+        diary.Toggle(tasks[0].Id);
+        groups.Change("旧分类", "已改名");
+        var done = db.Get<TodoItem>("tasks", tasks[0].Id)!;
+        Check(done.Done && done.Category == "已改名" && diary.Done(DateOnly.FromDateTime(clock.GetLocalNow().DateTime)).Count == 1,
+            "Renaming a category changed completion or failed to migrate the task");
+        var backup = path + ".categories-backup";
+        db.Backup(backup);
+        groups.Change("已改名", null);
+        Check(db.Get<TodoItem>("tasks", tasks[0].Id) == done with { Category = "" },
+            "Deleting a category lost task data");
+        groups.Change("待安排", null);
+        db.Restore(backup);
+        Check(db.Get<TodoItem>("tasks", tasks[0].Id) == done &&
+              groups.Names(db.List<TodoItem>("tasks")).Contains("待安排"),
+            "Backup did not preserve category assignment or an empty category");
+    });
+
     Test("backup-reopen", (path, clock) =>
     {
         using var db = new Workspace(path, clock);
@@ -439,6 +469,37 @@ try
         Check(Planner.Compute(assigned).Minutes.SequenceEqual([2, 6, 2]), "Minute redistribution mismatch");
         Check(input.Tasks[1].Weight == 4, "Old plan mutated");
         Throws<ArgumentException>(() => Planner.Assign(input, 1, 9));
+    });
+
+    Test("focus-colors-persist-with-plan", (path, clock) =>
+    {
+        var colored = plan with
+        {
+            RestColor = "mint", FreeFocusColor = "#10324B",
+            Tasks = [plan.Tasks[0] with { Color = "#FFEEDD" }, plan.Tasks[1] with { Color = "#A56EF0" }]
+        };
+        Check(Planner.Compute(colored).Phases(colored).SequenceEqual(Planner.Compute(plan).Phases(plan)),
+            "Color settings changed the schedule");
+        var updated = Planner.Assign(colored, 1, 6);
+        using (var db = new Workspace(path, clock))
+        {
+            db.Put("plans", plan.Key, updated);
+            var legacy = new
+            {
+                Date = date.AddDays(1), plan.Start, plan.Total, plan.Every, plan.Rest, plan.Day, plan.Blocks, plan.Periods,
+                Tasks = plan.Tasks.Select(t => new { t.Id, t.Weight }).ToArray()
+            };
+            db.Put("plans", Plan.Default(legacy.Date).Key, legacy);
+        }
+        using var reopened = new Workspace(path, clock);
+        var saved = reopened.Get<Plan>("plans", plan.Key);
+        var previous = reopened.Get<Plan>("plans", Plan.Default(date.AddDays(1)).Key);
+        Check(saved is { RestColor: "mint", FreeFocusColor: "#10324B" } && saved.Tasks.SequenceEqual(new[]
+        {
+            new Allocation("a", 4) { Color = "#FFEEDD" }, new Allocation("b", 6) { Color = "#A56EF0" }
+        }), "Plan colors or durations were lost on reopen");
+        Check(previous is { RestColor: null, FreeFocusColor: null } && previous.Tasks.SequenceEqual(plan.Tasks),
+            "Existing plans do not load with automatic colors");
     });
 
     Test("pause-and-restart", (path, clock) =>

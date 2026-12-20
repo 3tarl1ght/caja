@@ -1,9 +1,8 @@
-using Microsoft.UI.Composition;
-using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Imaging;
 using System.Numerics;
 using global::Windows.Foundation;
+using global::Windows.UI;
 using System.Runtime.InteropServices.WindowsRuntime;
 using global::Windows.UI.ViewManagement;
 
@@ -30,60 +29,150 @@ internal static class ControlGlass
         return b;
     }
 
-    internal static Brush Sidebar() => Night
-        ? Wash("282829", "232325", "252527") : Wash("EDEDEE", "E9E9EB", "E6E6E8");
     internal static Brush Panel() => Night
         ? Wash("343435", "2C2C2E", "28282A") : Wash("FFFFFF", "FAFAFB", "F6F6F7");
     internal static Brush Tab() => Night ? BrushOf("49494C") : BrushOf("FFFFFF", 226);
+
+    // WinUI composites acrylic against the XAML content behind this element.
+    // The optical rim is a separate transparent layer, not a grey fill.
+    internal static Brush Backdrop(bool dark, bool card = false, Color? workspace = null)
+    {
+        var fallback = Rgb(dark ? (card ? "28282A" : "343436") : (card ? "FFFFFF" : "EEEEEF"));
+        var tint = Rgb(dark ? "24282F" : "FAFBFD");
+        if (workspace is { } color)
+        {
+            byte Mix(byte a, byte b) => (byte)Math.Round(a * .26 + b * .74);
+            tint = Color.FromArgb(255, Mix(tint.R, color.R), Mix(tint.G, color.G), Mix(tint.B, color.B));
+            fallback = tint;
+        }
+        if (Flat) return new SolidColorBrush(fallback);
+        return new AcrylicBrush
+        {
+            TintColor = tint,
+            FallbackColor = fallback,
+            TintOpacity = workspace.HasValue ? .53 : dark ? (card ? .35 : .16) : (card ? .30 : .13),
+            TintLuminosityOpacity = card ? .47 : .26
+        };
+    }
+
+    internal static Border SegmentTrack(StackPanel options, double radius, double padding)
+    {
+        var track = new Border
+        {
+            CornerRadius = new(radius), BorderThickness = new(1), Padding = new(padding - 1),
+            Child = options, HorizontalAlignment = HorizontalAlignment.Left
+        };
+        (bool Dark, bool HighContrast, Color? Hue)? shown = null;
+        void Update()
+        {
+            bool dark = track.IsLoaded ? track.ActualTheme == ElementTheme.Dark : Night;
+            bool highContrast = accessibility.HighContrast;
+            var next = (Dark: dark, HighContrast: highContrast,
+                Hue: track.IsLoaded && !highContrast ? WorkspacePalette.Behind(track) : null);
+            if (shown == next) return;
+            shown = next;
+            track.Background = highContrast ? BrushOf(Soft) : Backdrop(dark, workspace: next.Hue);
+            track.BorderBrush = CardRim();
+        }
+        Update();
+        track.Loaded += (_, _) => Update();
+        track.LayoutUpdated += (_, _) => { if (track.IsLoaded) Update(); };
+        track.ActualThemeChanged += (_, _) => Update();
+        return track;
+    }
+
+    internal static Brush CardRim()
+    {
+        if (Flat) return BrushOf(Line);
+        var edge = new LinearGradientBrush { StartPoint = new(0, 0), EndPoint = new(.68, 1) };
+        edge.GradientStops.Add(new() { Color = Rgb(Night ? "EDF4FF" : "B5C2CC", Night ? (byte)60 : (byte)62) });
+        edge.GradientStops.Add(new() { Color = Rgb(Night ? "B3BECE" : "A9B3BE", Night ? (byte)31 : (byte)58), Offset = .48 });
+        edge.GradientStops.Add(new() { Color = Rgb("81909E", Night ? (byte)29 : (byte)62), Offset = 1 });
+        return edge;
+    }
+
+    internal static Brush? CardInset()
+    {
+        if (Flat) return null;
+        var edge = new LinearGradientBrush { StartPoint = new(0, 0), EndPoint = new(.6, 1) };
+        edge.GradientStops.Add(new() { Color = Rgb(Night ? "FFFFFF" : "F1F4F7", Night ? (byte)12 : (byte)53) });
+        edge.GradientStops.Add(new() { Color = Rgb("283541", 0), Offset = .38 });
+        edge.GradientStops.Add(new() { Color = Rgb("283541", Night ? (byte)40 : (byte)19), Offset = 1 });
+        return edge;
+    }
+
+
+    // Pixel-space falloff keeps the corner localized on both tall cards and menu rows.
+    internal static Brush? CornerReflection(bool compact = false)
+    {
+        if (Flat || Night) return null;
+        var reflection = new RadialGradientBrush
+        {
+            MappingMode = BrushMappingMode.Absolute,
+            Center = new(20, 6), GradientOrigin = new(20, 6),
+            RadiusX = compact ? 57 : 103, RadiusY = compact ? 13 : 27
+        };
+        reflection.GradientStops.Add(new() { Color = Rgb("8298AC", 27) });
+        reflection.GradientStops.Add(new() { Color = Rgb("99AEC0", 12), Offset = .46 });
+        reflection.GradientStops.Add(new() { Color = Rgb("99AEC0", 0), Offset = 1 });
+        return reflection;
+    }
 
     private const string RestingGlass = "CajaRestingGlass";
     private const string GlassAttached = "CajaGlassAttached";
 
     internal static void Highlight(Button button) => button.Resources[RestingGlass] = true;
 
-    internal static void Attach(Button button, bool atRest = false)
+    internal static void Attach(Button button, bool atRest = false, bool cardSurface = false)
     {
         if (atRest) Highlight(button);
         if (button.Resources.ContainsKey(GlassAttached)) return;
         button.Resources[GlassAttached] = true;
         Border? relief = null;
+        Border? fill = null;
+        Border? inset = null;
         Border? reflection = null;
         Border? pressLight = null;
-        Visual? lens = null;
         VisualStateGroup? states = null;
-        RadialGradientBrush? pressGlow = null;
-        Point pressPoint = new(.5, .5);
         bool hovering = false, pressed = false;
         Shape? current = null;
 
         void Update()
         {
-            if (relief == null) return;
+            if (relief == null || fill == null) return;
             bool resting = button.Resources.ContainsKey(RestingGlass);
-            relief.Opacity = resting ? 1 : 0;
-            if (lens != null)
-                lens.CenterPoint = new((float)button.ActualWidth / 2, (float)button.ActualHeight / 2, 0);
+            double visible = resting || hovering || pressed ? 1 : 0;
+            relief.Opacity = fill.Opacity = visible;
+            if (inset != null) inset.Opacity = cardSurface ? visible : 0;
+            if ((!resting && !hovering && !pressed) || button.ActualHeight < 1 || button.ActualWidth < 1) return;
+            bool dark = button.ActualTheme == ElementTheme.Dark;
             if (Flat)
             {
-                if (resting)
-                {
-                    if (button.Background is not SolidColorBrush background || background.Color.A == 0)
-                        button.Background = BrushOf(Soft);
-                    if (button.BorderThickness == new Thickness(0))
-                    {
-                        button.BorderThickness = new(1);
-                        button.BorderBrush = BrushOf(Ink, accessibility.HighContrast ? (byte)255 : (byte)72);
-                    }
-                }
+                fill.Background = Backdrop(dark, card: cardSurface);
+                relief.Background = null;
+                current = null;
                 return;
             }
-            if ((!resting && !hovering && !pressed) || button.ActualHeight < 1 || button.ActualWidth < 1) return;
             int width = (int)Math.Round(button.ActualWidth), height = (int)Math.Round(button.ActualHeight);
             int radius = Math.Min(Math.Min(width, height) / 2, (int)Math.Round(button.CornerRadius.TopLeft));
-            var shape = new Shape(width, height, radius, button.ActualTheme == ElementTheme.Dark);
+            var shape = new Shape(width, height, radius, dark);
+            if (current?.Dark != dark || fill.Background == null) fill.Background = Backdrop(dark, card: cardSurface);
             if (shape == current) return;
-            relief.Background = Surface(shape);
-            relief.Margin = new(-Halo);
+            if (cardSurface)
+            {
+                fill.BorderBrush = CardRim();
+                fill.BorderThickness = new(1);
+                if (inset != null)
+                {
+                    inset.Background = CornerReflection(compact: true);
+                    inset.BorderBrush = CardInset();
+                }
+            }
+            else
+            {
+                relief.Background = Surface(shape);
+                relief.Margin = new(-Halo);
+            }
             current = shape;
         }
 
@@ -96,47 +185,18 @@ internal static class ControlGlass
                 pressLight.BorderBrush = BrushOf(Ink, accessibility.HighContrast ? (byte)255 : (byte)140);
                 return;
             }
-            bool dark = button.ActualTheme == ElementTheme.Dark;
-            pressGlow = new RadialGradientBrush { Center = pressPoint, GradientOrigin = pressPoint, RadiusX = .72, RadiusY = 1 };
-            pressGlow.GradientStops.Add(new() { Color = Rgb("FFFFFF", dark ? (byte)45 : (byte)142) });
-            pressGlow.GradientStops.Add(new() { Color = Rgb("FFFFFF", 0), Offset = 1 });
-            pressLight.Background = pressGlow;
-            var rim = new LinearGradientBrush { StartPoint = new(0, 0), EndPoint = new(1, 1) };
-            rim.GradientStops.Add(new() { Color = Rgb("FFFFFF", 220) });
-            rim.GradientStops.Add(new() { Color = Rgb(dark ? "D6EAFF" : "5C88AF", dark ? (byte)104 : (byte)82), Offset = 1 });
-            pressLight.BorderBrush = rim;
+            pressLight.BorderBrush = null;
         }
 
         void PressStateChanged(object sender, VisualStateChangedEventArgs e)
         {
-            bool down = e.NewState?.Name == "Pressed";
-            if (pressed == down || lens == null) return;
+            string? state = e.NewState?.Name;
+            bool down = state == "Pressed";
+            bool pressChanged = pressed != down;
+            if (!down) hovering = state == "PointerOver";
             pressed = down;
-            if (down) { Update(); PaintPress(); }
-            else pressPoint = new(.5, .5);
-
-            if (Flat || !settings.AnimationsEnabled)
-            {
-                lens.StopAnimation(nameof(Visual.Scale));
-                lens.Scale = Vector3.One;
-                return;
-            }
-            var compositor = lens.Compositor;
-            var animation = compositor.CreateVector3KeyFrameAnimation();
-            animation.Duration = TimeSpan.FromMilliseconds(down ? 115 : 235);
-            var ease = compositor.CreateCubicBezierEasingFunction(new(.18f, .72f), new(.32f, 1));
-            if (down)
-            {
-                // Grow the glass within its visual layer, keeping the native hit target fixed.
-                float growX = (float)Math.Min(.045, 5 / Math.Max(button.ActualWidth, 1));
-                animation.InsertKeyFrame(1, new(1 + growX, 1.045f, 1), ease);
-            }
-            else
-            {
-                animation.InsertKeyFrame(.64f, new(.994f, .994f, 1), ease);
-                animation.InsertKeyFrame(1, Vector3.One, ease);
-            }
-            lens.StartAnimation(nameof(Visual.Scale), animation);
+            Update();
+            if (pressChanged && down) PaintPress();
         }
 
         button.Loaded += (_, _) =>
@@ -144,9 +204,10 @@ internal static class ControlGlass
             if (VisualTreeHelper.GetChildrenCount(button) < 1 ||
                 VisualTreeHelper.GetChild(button, 0) is not FrameworkElement root) return;
             relief = root.FindName("Relief") as Border;
+            fill = root.FindName("GlassFill") as Border;
+            inset = root.FindName("GlassInset") as Border;
             reflection = root.FindName("Reflection") as Border;
             pressLight = root.FindName("PressLight") as Border;
-            lens = root.FindName("Lens") is UIElement layer ? ElementCompositionPreview.GetElementVisual(layer) : null;
             var common = VisualStateManager.GetVisualStateGroups(root).FirstOrDefault(group => group.Name == "CommonStates");
             if (states != common)
             {
@@ -157,36 +218,35 @@ internal static class ControlGlass
             current = null;
             Update();
         };
-        button.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, e) =>
-        {
-            var point = e.GetCurrentPoint(button).Position;
-            pressPoint = new(Math.Clamp(point.X / Math.Max(button.ActualWidth, 1), 0, 1),
-                Math.Clamp(point.Y / Math.Max(button.ActualHeight, 1), 0, 1));
-            if (pressGlow != null) pressGlow.Center = pressGlow.GradientOrigin = pressPoint;
-        }), true);
         button.SizeChanged += (_, _) => Update();
         button.ActualThemeChanged += (_, _) => Update();
-        button.PointerEntered += (_, _) => { hovering = true; Update(); };
-
         RadialGradientBrush? shine = null;
-        button.PointerMoved += (_, e) =>
+        void FollowPointer(object sender, PointerRoutedEventArgs e)
         {
-            if (Flat || reflection == null || button.ActualWidth <= 0) return;
+            if (!hovering) { hovering = true; Update(); }
+            if (Flat || reflection == null || button.ActualWidth <= 0 || button.ActualHeight <= 0) return;
             if (shine == null)
             {
                 shine = new RadialGradientBrush { RadiusX = .4, RadiusY = .93 };
                 shine.GradientStops.Add(new());
                 shine.GradientStops.Add(new() { Color = Rgb("FFFFFF", 0), Offset = 1 });
             }
-            shine.GradientStops[0].Color = Rgb("FFFFFF", button.ActualTheme == ElementTheme.Dark ? (byte)30 : (byte)134);
-            double x = Math.Clamp(e.GetCurrentPoint(button).Position.X / button.ActualWidth, 0, 1);
-            shine.Center = shine.GradientOrigin = new(x, .02);
+            shine.GradientStops[0].Color = Rgb("FFFFFF", button.ActualTheme == ElementTheme.Dark ? (byte)36 : (byte)83);
+            var point = e.GetCurrentPoint(button).Position;
+            double x = Math.Clamp(point.X / button.ActualWidth, 0, 1);
+            double y = Math.Clamp(point.Y / button.ActualHeight, 0, 1);
+            shine.Center = shine.GradientOrigin = new(x, .10 + y * .60);
             reflection.Background = shine;
-        };
+        }
+        button.PointerEntered += FollowPointer;
+        button.AddHandler(UIElement.PointerMovedEvent, new PointerEventHandler(FollowPointer), true);
         button.PointerExited += (_, _) =>
         {
             hovering = false;
+            Update();
             if (reflection != null) reflection.Background = null;
+            if (fill != null && !pressed && !button.Resources.ContainsKey(RestingGlass))
+                fill.Background = null;
         };
     }
 
@@ -213,7 +273,9 @@ internal static class ControlGlass
         };
         var track = new Border { CornerRadius = new(12), Padding = new(2.5), Child = knob };
         var glass = new Border { Margin = new(-Halo), IsHitTestVisible = false };
-        var surface = new Grid { Width = 40, Height = 23, Children = { glass, track } };
+        var chrome = new Grid { Margin = new(Halo), Children = { glass, track } };
+        var snapshot = new Grid { Margin = new(-Halo), Children = { chrome } };
+        var surface = new GlassPressSurface { Width = 40, Height = 23, Children = { snapshot } };
         var label = Txt("", 13, Ink, true);
         label.IsHitTestVisible = false;
         var toggle = new Microsoft.UI.Xaml.Controls.Primitives.ToggleButton
@@ -283,7 +345,7 @@ internal static class ControlGlass
         return labeled ? RowOf(9, toggle, label) : toggle;
     }
 
-    static double Distance(double x, double y, double width, double height, double r)
+    internal static double Distance(double x, double y, double width, double height, double r)
     {
         double dx = Math.Abs(x - width / 2) - (width / 2 - r);
         double dy = Math.Abs(y - height / 2) - (height / 2 - r);
@@ -323,27 +385,24 @@ internal static class ControlGlass
                 double len = Math.Max(.001, Math.Sqrt(nx * nx + ny * ny));
                 nx /= len; ny /= len;
                 double bend = Math.Pow(Math.Max(0, 1 - d / 5.3), 2) * 5;
-                double u = (px - bend * nx) / s.Width, v = (py - bend * ny) / s.Height;
-                double diffuse = Bell((u - .30) / .59) * Bell(v / .78);
-                double spec = Math.Pow(Math.Abs(.63 * nx + .777 * ny), 6) * Bell((d - 1.38) / 1.07);
-                double rim = Bell((d - .28) / .5);
-                double caustic = Bell((d - bend + .62) / 1.08);
-                double curve = 2 * Math.Abs(nx * ny);
-                double lower = Math.Max(0, ny);
+                double v = (py - bend * ny) / s.Height;
+                double facing = -(.60 * nx + .80 * ny);
+                double glint = Bell((d - .56) / .73);
+                double scatter = Bell((d - 1.9) / 1.28);
+                double top = Math.Max(0, facing), bottom = Math.Max(0, -facing);
                 if (s.Dark)
                 {
-                    tone = 95 - 19 * v + 20 * diffuse;
-                    a = .28 + rim * .17;
-                    tone += (40 + curve * 36) * rim + 50 * spec + 16 * caustic;
+                    tone = 231;
+                    a = (.06 + .29 * top + .11 * bottom) * glint + .045 * scatter;
                 }
                 else
                 {
-                    // Bright glass on the silver rail, neutral refraction on white.
-                    tone = 240 + 10 * diffuse - 11 * v;
-                    a = .57;
-                    tone += spec * 22 + caustic * (7 + 9 * curve);
-                    tone -= (18 + lower * 19 + 6 * curve) * rim;
-                    tone -= Bell((d - 2.7) / 1.16) * (5 + 5 * lower) * (1 - spec);
+                    // A thin bright lip above, with a low-contrast inner
+                    // edge below. Neither extends across the glass face.
+                    double light = (.21 + .40 * top) * glint;
+                    double shade = (.045 + .11 * bottom) * scatter * (.63 + .37 * v);
+                    a = light + shade;
+                    tone = (255 * light + 118 * shade) / Math.Max(.001, a);
                 }
             }
             int p = (y * w + x) * 4;

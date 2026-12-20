@@ -1,27 +1,63 @@
-using Microsoft.UI.Xaml.Controls.Primitives;
+using global::Windows.UI;
+using global::Windows.UI.ViewManagement;
 
 namespace Caja.Windows;
 
 internal static class EditKit
 {
+    static readonly AccessibilitySettings accessibility = new();
+    static readonly string[] backgroundStates = ["TextControlBackground", "TextControlBackgroundPointerOver",
+        "TextControlBackgroundFocused", "TextControlBackgroundDisabled"];
+    static readonly string[] borderStates = ["TextControlBorderBrush", "TextControlBorderBrushPointerOver",
+        "TextControlBorderBrushFocused", "TextControlBorderBrushDisabled"];
+
+    internal static TextBox Search(string placeholder, string text = "") => Field(placeholder, text);
+
+    static void ApplySurface(Control edit, bool plain)
+    {
+        (bool Dark, bool HighContrast, Color? Workspace)? previous = null;
+        void Refresh()
+        {
+            bool dark = edit.IsLoaded ? edit.ActualTheme == ElementTheme.Dark : Night;
+            bool highContrast = accessibility.HighContrast;
+            var state = (Dark: dark, HighContrast: highContrast,
+                Workspace: plain || highContrast || !edit.IsLoaded ? null : WorkspacePalette.Behind(edit));
+            if (state == previous) return;
+            previous = state;
+            if (highContrast)
+            {
+                edit.ClearValue(Control.BackgroundProperty);
+                edit.ClearValue(Control.BorderBrushProperty);
+                foreach (var key in backgroundStates.Concat(borderStates)) edit.Resources.Remove(key);
+                return;
+            }
+
+            var surface = plain ? BrushOf(dark ? "29292C" : "FFFFFF") : ControlGlass.Backdrop(dark, card: true, workspace: state.Workspace);
+            edit.Background = surface;
+            edit.BorderBrush = plain ? BrushOf(Line) : ControlGlass.CardRim();
+            foreach (var key in backgroundStates) edit.Resources[key] = surface;
+            edit.Resources[borderStates[0]] = edit.BorderBrush;
+            edit.Resources[borderStates[1]] = edit.BorderBrush;
+            edit.Resources[borderStates[2]] = BrushOf(dark ? "8CBFFF" : "235EB6");
+            edit.Resources[borderStates[3]] = edit.BorderBrush;
+        }
+
+        Refresh();
+        edit.Loaded += (_, _) => Refresh();
+        edit.LayoutUpdated += (_, _) => { if (edit.IsLoaded) Refresh(); };
+        edit.ActualThemeChanged += (_, _) => Refresh();
+    }
+
     // Keep native text services (IME, accessibility, undo) under our own chrome.
-    internal static T WithMenu<T>(this T edit, bool embedded = false) where T : Control
+    internal static T WithMenu<T>(this T edit, bool embedded = false, bool plain = false) where T : Control
     {
         if (!embedded)
         {
             edit.BorderThickness = new(1);
-            edit.BorderBrush = BrushOf(Ink, 36);
-            edit.Background = BrushOf(Paper);
             edit.CornerRadius = new(11);
-            edit.Resources["TextControlBorderBrush"] = edit.BorderBrush;
-            edit.Resources["TextControlBorderBrushPointerOver"] = BrushOf(Ink, 75);
-            if (!new global::Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
-            {
-                edit.Resources["TextControlBorderBrushFocused"] = BrushOf(Accent);
-                edit.Resources["TextControlBackgroundFocused"] = BrushOf(Night ? "283444" : "F3F8FF");
-            }
+            ApplySurface(edit, plain);
         }
-        if (!new global::Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+        if (!accessibility.HighContrast)
         {
             var selection = BrushOf(Night ? "375E8E" : "9AC8FF");
             if (edit is TextBox text) text.SelectionHighlightColor = selection;

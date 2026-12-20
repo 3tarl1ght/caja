@@ -266,9 +266,8 @@ function Compare-CustomArea([string]$Before,[string]$After,$Bounds) {
 }
 function Assert-NewTaskFocus {
     $null=Need-Custom '添加' 'Button'
-    $first=Need-Custom -Role 'Edit'
     $focused=Wait-Custom { Find-Custom -Focused -Role 'Edit' } 'keyboard focus inside the task title' 2800
-    if([Math]::Abs($focused.Current.BoundingRectangle.Top-$first.Current.BoundingRectangle.Top) -gt 4){
+    if($focused.Current.AutomationId -ne 'TaskTitle'){
         throw "Wrong initial text field focus $($focused.Current.Name)"
     }
     Write-Host "Task title has initial focus. Control bounds $($focused.Current.BoundingRectangle)"
@@ -338,6 +337,202 @@ try {
         if(Find-Custom '近期动态'){throw 'Retired card is still configurable'}
         Press-Custom '取消'
     }
+    Run-CustomTest '00a-workspace-palettes' {
+        $palettes=[ordered]@{'雾蓝'='mist';'烟粉'='rose';'灰绿'='sage';'灰紫'='lilac';'中性灰'='neutral'}
+        foreach ($name in $palettes.Keys) {
+            Press-Custom '设置'
+            $choice=Need-Custom $name 'Button'
+            Use-Custom $choice
+            $null=Wait-Custom { (Find-Custom $name 'Button').Current.ItemStatus -eq '已选择' } 'selected palette'
+            if ($name -eq '烟粉') { Save-Custom 'palette-settings' }
+            Press-Custom '工作台'
+            Save-Custom ("palette-" + $palettes[$name])
+        }
+        $window=[CajaCustomHost]::Bounds($handle,$test.Id)
+        $sample=[Windows.Rect]::new($window.L+245,$window.T+42,150,64)
+        foreach ($key in 'mist','rose','sage','lilac') {
+            if ((Compare-CustomArea 'palette-neutral' ("palette-" + $key) $sample) -lt 1) {
+                throw "The $key palette did not reach the workspace background"
+            }
+        }
+    }
+    Run-CustomTest '00b-search-glass-follows-palette' {
+        $themes=[ordered]@{'灰绿'='sage';'烟粉'='rose'}
+        foreach ($name in $themes.Keys) {
+            Press-Custom '设置'
+            Press-Custom $name
+            Nav-Custom '待办事项'
+            $field=Need-Custom '搜索待办' 'Edit'
+            $bounds=$field.Current.BoundingRectangle
+            $blank=[Windows.Rect]::new($bounds.Left+$bounds.Width*.58,$bounds.Top+7,$bounds.Width*.38,$bounds.Height-14)
+            $key=$themes[$name]
+            Save-Custom "$key-search-idle"
+            Check-CustomTarget $field
+            $field.SetFocus()
+            $null=Wait-Custom { $field.Current.HasKeyboardFocus } 'focused search field'
+            Save-Custom "$key-search-focused"
+        }
+        foreach ($state in 'idle','focused') {
+            if ((Compare-CustomArea "sage-search-$state" "rose-search-$state" $blank) -lt 1) {
+                throw "The $state search fill did not change with the palette"
+            }
+        }
+        Press-Custom '设置'
+        Press-Custom '中性灰'
+        Nav-Custom '工作台'
+    }
+    Run-CustomTest '00c-custom-workspace-gradient' {
+        Nav-Custom '设置'
+        Press-Custom '自定义渐变'
+        $hex={ Get-CustomPattern (Need-Custom '十六进制颜色' 'Edit') $valuePattern }
+        (& $hex).SetValue('#9EBBFA')
+        $null=Wait-Custom { (Find-Custom '起始颜色' 'Button').Current.ItemStatus -eq '已选择 #9EBBFA' } 'new start color'
+        Press-Custom '结束颜色'
+        (& $hex).SetValue('#F2B3B9')
+        $null=Wait-Custom { (Find-Custom '结束颜色' 'Button').Current.ItemStatus -eq '已选择 #F2B3B9' } 'new end color'
+        Press-Custom '起始颜色'
+        if((& $hex).Current.Value -ne '#9EBBFA'){throw 'Changing the end color overwrote the start color'}
+        Save-Custom '00c-background-editor'
+        Press-Custom '保存'
+        $null=Wait-Custom { (Find-Custom '自定义渐变' 'Button').Current.ItemStatus -eq '已选择' } 'active custom gradient'
+        Press-Custom '恢复默认'
+        if((Need-Custom '自定义渐变' 'Button').Current.ItemStatus -ne '已选择'){throw 'Saving sidebar settings overwrote the custom gradient'}
+        Nav-Custom '工作台'
+        Save-Custom '00c-background-board'
+        $light=$script:brightness
+        $window=[CajaCustomHost]::Bounds($handle,$test.Id)
+        $area=[Windows.Rect]::new($window.L+245,$window.T+42,150,64)
+        if((Compare-CustomArea 'palette-neutral' '00c-background-board' $area) -lt 3){
+            throw 'Saved gradient did not reach the workspace'
+        }
+        Nav-Custom '设置'
+        Use-Custom (Wait-Custom { Read-ThemeSwitch } 'theme switch for custom background') 'toggle'
+        Nav-Custom '工作台'
+        Save-Custom '00c-background-dark'
+        if($light-$script:brightness -lt 80){throw 'The custom gradient was not adapted to dark appearance'}
+        Nav-Custom '设置'
+        if((Need-Custom '自定义渐变' 'Button').Current.ItemStatus -ne '已选择'){throw 'Theme switch lost the custom background'}
+        Use-Custom (Wait-Custom { Read-ThemeSwitch } 'theme switch for custom background') 'toggle'
+        Press-Custom '灰绿'
+        Press-Custom '自定义渐变'
+        if((& $hex).Current.Value -ne '#9EBBFA'){throw 'Switching presets lost the saved custom gradient'}
+        (& $hex).SetValue('#123450')
+        Press-Custom '取消'
+        if((Need-Custom '灰绿' 'Button').Current.ItemStatus -ne '已选择'){throw 'Cancel changed the selected background'}
+        Press-Custom '自定义渐变'
+        if((& $hex).Current.Value -ne '#9EBBFA'){throw 'Cancel saved a draft start color'}
+        Press-Custom '结束颜色'
+        if((& $hex).Current.Value -ne '#F2B3B9'){throw 'Custom end color did not persist'}
+        Press-Custom '取消'
+        Press-Custom '中性灰'
+        Nav-Custom '工作台'
+    }
+    Run-CustomTest '00d-editors-follow-workspace-palette' {
+        function Editor-Patch($field) {
+            $b=$field.Current.BoundingRectangle
+            [Windows.Rect]::new($b.Left+$b.Width*.52,$b.Top+12,$b.Width*.34,[Math]::Min(26,$b.Height-19))
+        }
+        function Focus-Editor($field) {
+            Check-CustomTarget $field
+            $field.SetFocus()
+            $null=Wait-Custom { $field.Current.HasKeyboardFocus } 'focused editor'
+        }
+        $areas=@{}
+        foreach($palette in 'neutral','custom'){
+            Nav-Custom '设置'
+            if($palette -eq 'neutral'){Press-Custom '中性灰'}
+            else{
+                Press-Custom '自定义渐变'
+                Press-Custom '保存'
+            }
+            Nav-Custom '临时中转'
+            $transfer=Need-Custom -Id 'TransferBody' -Role 'Edit'
+            $areas['transfer-idle']=Editor-Patch $transfer
+            Save-Custom "00d-$palette-transfer-idle"
+            Focus-Editor $transfer
+            $areas['transfer-focused']=$areas['transfer-idle']
+            Save-Custom "00d-$palette-transfer-focused"
+            $light=$script:brightness
+
+            Nav-Custom '周报记录'
+            $report=Need-Custom '记录进展、遇到的问题，或明天想继续的事…' 'Edit'
+            $areas['report']=Editor-Patch $report
+            Save-Custom "00d-$palette-report"
+
+            Nav-Custom '文本收藏'
+            Press-Custom '新建收藏'
+            $body=Need-Custom '输入或粘贴想收藏的文字' 'Edit'
+            $areas['favorite']=Editor-Patch $body
+            Save-Custom "00d-$palette-favorite"
+            Press-Custom '取消'
+
+            Nav-Custom '工作台'
+            Press-Custom '新建待办'
+            $task=Assert-NewTaskFocus
+            $areas['task']=Editor-Patch $task
+            Save-Custom "00d-$palette-task"
+            Press-Custom '取消'
+
+            Nav-Custom '设置'
+            Press-Custom '配置模型'
+            $password=Need-Custom 'API 密钥' 'Edit'
+            Focus-Editor $password
+            $areas['password']=Editor-Patch $password
+            Save-Custom "00d-$palette-password"
+            Press-Custom '取消'
+        }
+        foreach($type in $areas.Keys){
+            $change=Compare-CustomArea "00d-neutral-$type" "00d-custom-$type" $areas[$type]
+            Write-Host "Input palette change for ${type}: $change"
+            if($change -lt .7){throw "The $type editor surface did not follow the selected palette"}
+        }
+        Use-Custom (Wait-Custom { Read-ThemeSwitch } 'appearance for editor dark preview') 'toggle'
+        Nav-Custom '临时中转'
+        Focus-Editor (Need-Custom -Id 'TransferBody' -Role 'Edit')
+        Save-Custom '00d-custom-transfer-dark'
+        if($light-$script:brightness -lt 65){throw 'The transfer page did not adapt to dark appearance'}
+        Nav-Custom '设置'
+        Use-Custom (Wait-Custom { Read-ThemeSwitch } 'restore appearance') 'toggle'
+        Press-Custom '中性灰'
+        Nav-Custom '工作台'
+    }
+    Run-CustomTest '00e-period-switches-follow-workspace' {
+        $patches=@{}
+        foreach($palette in @('灰绿','烟粉')){
+            Nav-Custom '设置'
+            Press-Custom $palette
+            Nav-Custom '工作台'
+            Press-Custom '近 7 天'
+            if((Need-Custom '近 7 天' 'Button').Current.ItemStatus -ne '已选择'){throw 'The seven-day trend was not selected'}
+            Press-Custom '近 30 天'
+            $selected=Need-Custom '近 30 天' 'Button'
+            if($selected.Current.ItemStatus -ne '已选择'){throw 'The thirty-day trend was not selected'}
+            $patches['trend-selected']=$selected.Current.BoundingRectangle
+            $patches['trend-idle']=(Need-Custom '近 7 天' 'Button').Current.BoundingRectangle
+            Save-Custom "00e-$palette-trend"
+
+            Nav-Custom '周报记录'
+            Use-Custom (Need-Custom -Id 'ReportTab-day' -Role 'Button')
+            $null=Need-Custom '记录进展、遇到的问题，或明天想继续的事…' 'Edit'
+            Use-Custom (Need-Custom -Id 'ReportTab-week' -Role 'Button')
+            $null=Need-Custom '填写周报' 'Button'
+            $selected=Need-Custom -Id 'ReportTab-week' -Role 'Button'
+            if($selected.Current.ItemStatus -ne '当前周期'){throw 'The weekly report was not selected'}
+            $patches['reports-selected']=$selected.Current.BoundingRectangle
+            $patches['reports-idle']=(Need-Custom -Id 'ReportTab-day' -Role 'Button').Current.BoundingRectangle
+            Save-Custom "00e-$palette-reports"
+        }
+        foreach($name in $patches.Keys){
+            $page=$name.Split('-')[0]
+            $change=Compare-CustomArea "00e-灰绿-$page" "00e-烟粉-$page" $patches[$name]
+            Write-Host "Period switch palette change for ${name}: $change"
+            if($change -lt .6){throw "The $name surface did not follow the selected palette"}
+        }
+        Use-Custom (Need-Custom -Id 'ReportTab-day' -Role 'Button')
+        Nav-Custom '设置'
+        Press-Custom '中性灰'
+        Nav-Custom '工作台'
+    }
     Run-CustomTest '01-widget-library' {
         $entry=Need-Custom '桌面组件' 'Button'
         $settings=Need-Custom '设置' 'Button'
@@ -393,6 +588,50 @@ try {
         $ink=Need-Custom '组件字色' 'ComboBox'
         if((Get-CustomPattern $ink $valuePattern).Current.Value -ne '统一黑字'){throw 'Widget ink not selected'}
         Press-Custom '完成'
+    }
+    Run-CustomTest '01bb-live-wallpaper-controls' {
+        Press-Custom '桌面组件'
+        Press-Custom '玻璃调校'
+        $source=Need-Custom '贴纸背景来源' 'ComboBox'
+        Use-Custom $source 'expand'
+        Press-Custom '实时透底'
+        $null=Need-Custom '底色浓度' 'Slider'
+        if (Find-Custom '色散' 'Slider'){throw 'Static-only dispersion control is visible in live mode'}
+        $source=Need-Custom '贴纸背景来源' 'ComboBox'
+        Use-Custom $source 'expand'
+        Press-Custom '自动识别'
+        Press-Custom '完成'
+    }
+    Run-CustomTest '01c-create-assign-and-delete-category' {
+        Use-Custom (Need-Custom -Role 'Button' -Id 'Navigation-categories')
+        Press-Custom '新建分类'
+        (Get-CustomPattern (Need-Custom '分类名称' 'Edit') $valuePattern).SetValue('待办分组测试')
+        Press-Custom '保存'
+        $null=Need-Custom '查看分类 待办分组测试' 'Button'
+        Use-Custom (Need-Custom -Role 'Button' -Id 'Navigation-tasks')
+        Press-Custom '新建待办'
+        (Get-CustomPattern (Assert-NewTaskFocus) $valuePattern).SetValue('有分类的测试待办')
+        $category=Need-Custom '待办分类' 'ComboBox'
+        Use-Custom $category 'expand'
+        $option=Wait-Custom { Find-Custom -Focused -Role 'Button' } 'keyboard focus on category option'
+        if($option.Current.Name -ne '待办分组测试'){throw 'Wrong category option focused'}
+        Use-Custom $option
+        Press-Custom '添加'
+        $null=Need-Custom '编辑 有分类的测试待办' 'Button'
+        Use-Custom (Need-Custom -Role 'Button' -Id 'Navigation-categories')
+        Press-Custom '重命名分类 待办分组测试'
+        (Get-CustomPattern (Need-Custom '分类名称' 'Edit') $valuePattern).SetValue('改名后的分类')
+        Press-Custom '保存'
+        Press-Custom '查看分类 改名后的分类'
+        $null=Need-Custom '编辑 有分类的测试待办' 'Button'
+        Use-Custom (Need-Custom -Role 'Button' -Id 'Navigation-categories')
+        Press-Custom '删除分类 改名后的分类'
+        Press-Custom '删除'
+        $null=Wait-Custom { !(Find-Custom '查看分类 改名后的分类' 'Button') } 'category removed'
+        Use-Custom (Need-Custom -Role 'Button' -Id 'Navigation-tasks')
+        $null=Need-Custom '编辑 有分类的测试待办' 'Button'
+        # The smoke suite expects home as the starting place for its task dialog.
+        Use-Custom (Need-Custom -Role 'Button' -Id 'Navigation-home')
     }
     Run-CustomTest '02-task-esc' {
         Press-Custom '新建待办'
@@ -450,6 +689,68 @@ try {
         Save-Custom '04b-schedule-dropdown-expanded'
         Escape-Custom { !(Find-Custom '全天分段' 'Button') -and (Find-Custom '取消' 'Button') } 'schedule dropdown dismissed'
         Press-Custom '取消'
+    }
+    Run-CustomTest '04c-independent-focus-colors' {
+        Nav-Custom '专注计划'
+        function PlanColorValue {
+            Get-CustomPattern (Need-Custom '十六进制颜色' 'Edit') $valuePattern
+        }
+        function Set-PlanColorHex([string]$Entry,[string]$Color) {
+            Press-Custom $Entry
+            (PlanColorValue).SetValue($Color)
+            Press-Custom '保存'
+        }
+        Set-PlanColorHex '自由专注颜色' 'd88943'
+        Set-PlanColorHex '休息颜色' '#28A88B'
+        Press-Custom '休息颜色'
+        if((PlanColorValue).Current.Value -cne '#28A88B'){throw 'Saved hex was not shown after reopening the picker'}
+        (PlanColorValue).SetValue('#xyz')
+        $null=Need-Custom '请输入 6 位十六进制颜色，例如 #2E929F。' 'Text'
+        if(Find-Custom '保存' 'Button'){throw 'Invalid hex did not disable Save'}
+        (PlanColorValue).SetValue('#1133AA')
+        Press-Custom '取消'
+        $free=Need-Custom '自由专注颜色' 'Button'
+        $rest=Need-Custom '休息颜色' 'Button'
+        if($free.Current.ItemStatus -cne '#D88943' -or $rest.Current.ItemStatus -cne '#28A88B'){
+            throw 'Rest and free focus colors did not save independently or cancel preserved an edit'
+        }
+        Press-Custom '自由专注颜色'
+        Press-Custom '自动配色'
+        if((Need-Custom '自动配色' 'Button').Current.ItemStatus -ne '已选择'){throw 'Automatic color was not selected'}
+        Press-Custom '保存'
+        if((Need-Custom '自由专注颜色' 'Button').Current.ItemStatus -ne '鸢尾紫'){
+            throw 'Automatic color did not restore the default for free focus'
+        }
+        $join='加入 '+[DateTime]::Today.ToString('M 月 d 日')+' 的计划'
+        Press-Custom $join
+        $null=Need-Custom '整理设计评审记录颜色' 'Button'
+        Press-Custom $join
+        $null=Need-Custom '有分类的测试待办颜色' 'Button'
+        $null=Wait-Custom { !(Find-Custom -Like '^已加入.*专注计划$' -Role 'Text') } 'allocation notification dismissed'
+        Press-Custom '整理设计评审记录颜色'
+        (PlanColorValue).SetValue('#9270D9')
+        $hue=Need-Custom -Role 'Slider' -Id 'ThirdDimensionSlider'
+        $range=Get-CustomPattern $hue ([System.Windows.Automation.RangeValuePattern]::Pattern)
+        $range.SetValue(268)
+        $viaHue=Wait-Custom {
+            $hex=(PlanColorValue).Current.Value
+            if($hex -cmatch '^#[0-9A-F]{6}$' -and $hex -ne '#9270D9'){$hex}
+        } 'hex value updated by the hue slider'
+        Save-Custom '04c-focus-color-picker'
+        Press-Custom '保存'
+        Set-PlanColorHex '有分类的测试待办颜色' '#E66A76'
+        Nav-Custom '工作台'
+        Save-Custom '04c-focus-color-board'
+        Nav-Custom '专注计划'
+        foreach($entry in @{
+            '整理设计评审记录颜色'=$viaHue
+            '有分类的测试待办颜色'='#E66A76'
+            '休息颜色'='#28A88B'
+        }.GetEnumerator()){
+            $chip=Need-Custom $entry.Key 'Button'
+            if($chip.Current.ItemStatus -ne $entry.Value){throw "Color $($entry.Value) did not persist for $($entry.Key)"}
+        }
+        Save-Custom '04c-focus-colors'
     }
     Run-CustomTest '05-report-date' {
         Nav-Custom '周报记录'

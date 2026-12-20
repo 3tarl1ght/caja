@@ -32,18 +32,20 @@ internal static class IconKit
     {
         var color = key switch
         {
-            "focus" => Night ? "B1A6FF" : "5944C0",
-            "star" => Night ? "FFD36A" : "A26B00",
-            "tasks" => Night ? "7DE1B8" : "007758",
-            "favorites" => Night ? "FFA9C3" : "A12E59",
-            "reports" => Night ? "99CDFF" : "2464A8",
-            "transfer" => Night ? "80DAEB" : "067386",
-            "widgets" => Night ? "CCA8FA" : "7749AA",
-            "settings" => Night ? "C1CBDA" : "576881",
+            "home" => Night ? "65ACFF" : "2476F4",
+            "focus" => Night ? "AB91FF" : "7852ED",
+            "star" => Night ? "FFBD50" : "CB6B0B",
+            "tasks" => Night ? "44DCA2" : "0B9569",
+            "favorites" => Night ? "FF77A7" : "DC3C7D",
+            "reports" => Night ? "67C4FF" : "2D85DF",
+            "transfer" => Night ? "43D4E7" : "008DAA",
+            "folder" => Night ? "91A9FF" : "5D7BD8",
+            "widgets" => Night ? "D096FF" : "A04BE5",
+            "settings" => Night ? "9BB5E4" : "6380B8",
             _ => Accent
         };
         if (new global::Windows.UI.ViewManagement.AccessibilitySettings().HighContrast) color = Ink;
-        return Icon(key, size, color);
+        return Symbol(key, size, BrushOf(color), filledModule: true);
     }
 
     internal static FrameworkElement TaskCircle(double size, Brush ink, bool done)
@@ -55,13 +57,15 @@ internal static class IconKit
     }
 
     internal static FrameworkElement Icon(string key, double size, string color) => Symbol(key, size, BrushOf(color));
-    internal static FrameworkElement Symbol(string name, double size, Brush ink)
+    internal static FrameworkElement Symbol(string name, double size, Brush ink, bool filledModule = false)
     {
-        bool navigation = name is "home" or "focus" or "star" or "tasks" or "favorites" or "reports" or "transfer" or "widgets" or "settings";
-        if (!shapes.TryGetValue(name, out var source))
+        bool navigation = name is "home" or "focus" or "tasks" or "favorites" or "reports" or "transfer" or "widgets" or "settings"
+            || filledModule && name is ("star" or "folder");
+        var asset = IOPath.Combine(navigation ? "Navigation" : "Symbols", name + ".svg");
+        if (!shapes.TryGetValue(asset, out var source))
         {
-            source = XElement.Load(IOPath.Combine(AppContext.BaseDirectory, "Assets", navigation ? "Navigation" : "Symbols", name + ".svg"));
-            shapes.Add(name, source);
+            source = XElement.Load(IOPath.Combine(AppContext.BaseDirectory, "Assets", asset));
+            shapes.Add(asset, source);
         }
         var canvas = new Canvas { Width = 24, Height = 24 };
         foreach (var item in source.Elements())
@@ -75,7 +79,8 @@ internal static class IconKit
                 case "path":
                     shape = new Microsoft.UI.Xaml.Shapes.Path
                     {
-                        Data = (Geometry)XamlBindingHelper.ConvertValue(typeof(Geometry), (string)item.Attribute("d")!)
+                        Data = (Geometry)XamlBindingHelper.ConvertValue(typeof(Geometry),
+                            ((string?)item.Attribute("fill-rule") == "evenodd" ? "F0 " : "") + (string)item.Attribute("d")!)
                     };
                     break;
                 case "rect":

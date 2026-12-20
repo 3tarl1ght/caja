@@ -14,7 +14,7 @@ internal sealed partial class MainWindow : Window
     readonly Grid body = new();
     readonly StackPanel captions = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
         VerticalAlignment = VerticalAlignment.Top, Margin = new(0, 6, 24, 0), Spacing = 8 };
-    readonly Border nav = new() { CornerRadius = new(17), Margin = new(9, 9, 0, 9), BorderThickness = new(1) };
+    readonly Border nav = new() { Margin = new(9, 9, 0, 9) };
     readonly Border main = new() { Padding = new(31, 6, 31, 26) };
     readonly Border notice = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Padding = new(18, 10, 18, 11), Margin = new(0, 0, 0, 18), CornerRadius = new(22), Visibility = Visibility.Collapsed, IsHitTestVisible = false };
     readonly DispatcherTimer tick = new() { Interval = TimeSpan.FromMilliseconds(400) };
@@ -24,6 +24,7 @@ internal sealed partial class MainWindow : Window
         ["focus"] = ("专注计划", "focus"),
         ["star"] = ("重要事项", "star"),
         ["tasks"] = ("待办事项", "tasks"),
+        ["categories"] = ("分类管理", "folder"),
         ["favorites"] = ("文本收藏", "favorites"),
         ["reports"] = ("周报记录", "reports"),
         ["transfer"] = ("临时中转", "transfer"),
@@ -58,6 +59,7 @@ internal sealed partial class MainWindow : Window
         WindowFrame.Attach(this, root, strip, captions);
         app.Navigate = key => { Reveal(); Go(key); };
         app.CreateTask = () => { Reveal(); EditTask(); };
+        app.CreateTaskFromSticker = () => { Reveal(); EditTask(fromSticker: true); };
         app.Toast = Notify;
         app.Timer.Reminder += text =>
         {
@@ -152,21 +154,32 @@ internal sealed partial class MainWindow : Window
         page = key; Draw(focusEntry: true);
         if (changed) UI.Enter(main.Child, 7, 160);
     }
+    void ApplyWorkspacePalette()
+    {
+        var accessibility = new global::Windows.UI.ViewManagement.AccessibilitySettings();
+        var prefs = app.Preferences;
+        // The HWND still has transparent corners. Only the shell and sidebar
+        // receive the selected color, behind the existing content surfaces.
+        body.Background = accessibility.HighContrast
+            ? WorkspacePalette.Find("neutral").Background(Night)
+            : prefs.Background == WorkspaceGradient.Key && prefs.CustomGradient is { } custom
+                ? custom.Background(Night)
+                : WorkspacePalette.Find(prefs.Background).Background(Night);
+        root.Resources[WorkspacePalette.SurfaceResource] = body.Background;
+    }
+
     void Draw(bool refresh = true, bool focusEntry = false)
     {
         Night = app.Dark;
         root.RequestedTheme = Night ? ElementTheme.Dark : ElementTheme.Light;
-        // Keep the window background clear outside the clipped content.
-        body.Background = BrushOf(WorkspaceColor);
-        nav.Background = ControlGlass.Sidebar();
-        nav.BorderBrush = BrushOf(Night ? "49494B" : "DCDCDD");
-        nav.Padding = mini ? new(5, 12, 5, 10) : new(11, 14, 11, 10);
+        ApplyWorkspacePalette();
+        var navigationPadding = mini ? new Thickness(6, 13, 6, 11) : new Thickness(12, 15, 12, 11);
         Button Entry(string key, int count = 0)
         {
             var title = modules[key].Name; bool on = page == key;
             var glyph = IconKit.Module(modules[key].Icon, 20);
             UIElement label = mini ? glyph : Split(RowOf(11, glyph, Txt(title, 14, on ? Tint : Ink, on)), Txt(count > 0 ? count.ToString() : "", 12, on ? Tint : Muted));
-            var btn = Hit(label, () => Go(key), title, true);
+            var btn = Hit(label, () => Go(key), title, fill: true, cardSurface: true);
             AutomationProperties.SetAutomationId(btn, "Navigation-" + key);
             btn.Height = 41; btn.CornerRadius = new(13); btn.Padding = new(mini ? 0 : 12, 0, mini ? 0 : 13, 0);
             if (on)
@@ -175,7 +188,6 @@ internal sealed partial class MainWindow : Window
                 AutomationProperties.SetItemStatus(btn, "已选择");
                 if (focusEntry) btn.Loaded += FocusDestination;
             }
-            else btn.Resources["ButtonBackgroundPointerOver"] = BrushOf(Ink, 11);
             if (mini) ToolTipService.SetToolTip(btn, title);
             return btn;
         }
@@ -197,7 +209,8 @@ internal sealed partial class MainWindow : Window
         }
         if (!mini)
         {
-            var cats = app.Tasks.Select(t => t.Category).Where(c => c.Length > 0).Distinct().Order().ToArray();
+            var cats = app.Categories;
+            if (!app.Preferences.Hidden.Contains("tasks")) items.Children.Add(Entry("categories"));
             if (cats.Length > 0 && !app.Preferences.Hidden.Contains("tasks"))
             {
                 var t = Txt("分类", 12, Muted, true); t.Margin = new(14, 14, 0, 4); items.Children.Add(t);
@@ -208,6 +221,7 @@ internal sealed partial class MainWindow : Window
                 }
             }
         }
+        if (mini && !app.Preferences.Hidden.Contains("tasks")) items.Children.Add(Entry("categories"));
         var bottom = Col(3, Entry("widgets"), Entry("settings"));
         if (!mini)
         {
@@ -217,7 +231,7 @@ internal sealed partial class MainWindow : Window
         var scroll = Scroll(new Border { Padding = new(8, 7, 8, 7), Child = items });
         scroll.Margin = new(-8, -7, -8, -7);
         var stack = Sections(scroll, bottom, 6); stack.RowDefinitions[0].Height = new(1, GridUnitType.Star); stack.RowDefinitions[1].Height = GridLength.Auto;
-        nav.Child = Sections(logo, stack, 3);
+        nav.Child = CardSurface.Wrap(Sections(logo, stack, 3), navigationPadding, radius: 17);
         if (!refresh) return;
         library?.FlushDay();
         updateClock = null;
@@ -225,6 +239,7 @@ internal sealed partial class MainWindow : Window
         main.Child = page switch
         {
             "tasks" or "star" => TasksPage(),
+            "categories" => CategoriesPage(),
             "focus" => PlansPage(),
             "settings" => SettingsPage(),
             "favorites" => library!.Favorites(),

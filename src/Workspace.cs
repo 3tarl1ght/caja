@@ -137,7 +137,7 @@ public sealed class Workspace : IWorkspace, IDisposable
         }
         finally { if (File.Exists(stage)) File.Delete(stage); }
     }
-    const string RestoredCollections = "('tasks','plans','work','favorites','reports','daily','report-notes')";
+    const string RestoredCollections = "('tasks','task-categories','plans','work','favorites','reports','daily','report-notes')";
 
     // Use the same validated snapshot for preview and restore. Older backups contain
     // timestamps on tasks but no daily rows. Rebuild those before the atomic write.
@@ -169,6 +169,8 @@ public sealed class Workspace : IWorkspace, IDisposable
             bool ok = d.Bucket switch
             {
                 "tasks" => task is { Title: not null, Category: not null, Note: not null } && task.Id == d.Id,
+                TaskCategory.Bucket => JsonSerializer.Deserialize<TaskCategory>(json) is { } category
+                    && category.Name == d.Id && TaskCategory.IsValid(category.Name),
                 "plans" => JsonSerializer.Deserialize<Plan>(json) is { Tasks: not null, Blocks: not null, Periods: not null } p && p.Key == d.Id && Planner.Compute(p).Focus > 0,
                 "work" => JsonSerializer.Deserialize<WorkLog>(json) is { Seconds: > 0 },
                 "reports" => JsonSerializer.Deserialize<ReportEntry>(json) is { Kind: not null, Sources: not null, Body: not null } r && r.Id == d.Id,

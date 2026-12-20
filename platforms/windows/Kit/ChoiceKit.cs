@@ -30,21 +30,15 @@ internal abstract partial class CajaPicker : UserControl
         UseSystemFocusVisuals = false;
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         VerticalAlignment = VerticalAlignment.Center;
-        CornerRadius = new(12);
+        CornerRadius = new(18);
         var label = Split(Caption, indicator ?? Glyph("down", 13, Muted), gap: 6);
-        trigger = Hit(label, Open, "展开选项", true);
+        trigger = Hit(label, Open, "展开选项", fill: true, glassAtRest: true);
         trigger.UseSystemFocusVisuals = false;
         trigger.Padding = new(11, 5, 10, 6);
-        trigger.MinHeight = 34;
-        trigger.Resources["ButtonBackgroundPointerOver"] = BrushOf(Ink, 11);
-        trigger.Resources["ButtonBackgroundPressed"] = BrushOf(Ink, 22);
+        trigger.MinHeight = 36;
         trigger.PreviewKeyDown += FieldKey;
         field.Children.Add(trigger);
-        var finish = new LinearGradientBrush { StartPoint = new(0, 0), EndPoint = new(0, 1) };
-        finish.GradientStops.Add(new() { Color = Rgb(Night ? "404040" : "FCFCFC") });
-        finish.GradientStops.Add(new() { Offset = .7, Color = Rgb(Night ? "3A3A3A" : "F7F7F7") });
-        finish.GradientStops.Add(new() { Offset = 1, Color = Rgb(Night ? "373737" : "F2F2F2") });
-        edge = new Border { Child = field, BorderThickness = new(1), Background = finish };
+        edge = new Border { Child = field, BorderThickness = new(1) };
         header.Visibility = Visibility.Collapsed;
         Content = Col(6, header, edge);
         RegisterPropertyChangedCallback(CornerRadiusProperty, (_, _) => Radius());
@@ -61,7 +55,7 @@ internal abstract partial class CajaPicker : UserControl
     {
         bool highlight = IsOpen || trigger.FocusState == FocusState.Keyboard ||
             Editor is { FocusState: not FocusState.Unfocused };
-        edge.BorderBrush = highlight ? BrushOf(Accent) : BrushOf(Ink, 32);
+        edge.BorderBrush = highlight ? BrushOf(Accent) : BrushOf(Ink, 0);
     }
     public string Header
     {
@@ -175,8 +169,6 @@ internal abstract partial class CajaPicker : UserControl
             b.Background = BrushOf(Accent, 30);
             AutomationProperties.SetItemStatus(b, "已选择");
         }
-        b.Resources["ButtonBackgroundPointerOver"] = selected ? BrushOf(Accent, 48) : BrushOf(Soft);
-        b.Resources["ButtonBackgroundPressed"] = BrushOf(Hover);
         return b;
     }
 
@@ -256,6 +248,10 @@ internal sealed partial class CajaChoice : CajaPicker
         }
     }
     public string PlaceholderText { get => hint; set { hint = value; Draw(); } }
+    public int EditorMaxLength
+    {
+        set => CreateEditor().MaxLength = value;
+    }
     public string Text { get => text; set => Change(value, Array.IndexOf(items, value)); }
     protected override string Value => text;
     protected override bool CanOpen => items.Length > 0;

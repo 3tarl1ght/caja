@@ -41,6 +41,7 @@ public sealed record WidgetSpec
 public sealed record WidgetAppearance
 {
     public bool Glass { get; set; } = true;
+    public bool LiveBackdrop { get; set; }
     public string Ink { get; set; } = "auto";
     public int Refraction { get; set; } = 84;
     public int Dispersion { get; set; } = 75;
@@ -71,6 +72,8 @@ internal sealed class WidgetKit : IDisposable
     internal WidgetAppearance Style { get; private set; }
     internal TileMonitor[] Monitors { get; private set; } = TileDesktop.Screens();
     internal TileWallpaper? Wallpaper { get; private set; }
+    internal bool LiveWallpaper { get; private set; }
+    internal bool UsesLiveBackdrop => Style.LiveBackdrop || LiveWallpaper;
 
     internal WidgetKit(AppServices app, Window main)
     {
@@ -193,8 +196,8 @@ internal sealed class WidgetKit : IDisposable
     internal TileMonitor MonitorOf(WidgetSpec spec) =>
         Monitors.FirstOrDefault(m => m.Device == spec.Screen, Monitors[0]);
 
-    // No screen capture. Only a local, non-cloud wallpaper may be decoded as
-    // a texture. Drop it when the last glass sticker is gone.
+    // Animated backgrounds show through the window directly. Only static
+    // wallpapers are decoded, and that texture stays in memory.
     private async void RefreshWallpaper()
     {
         if (_loading) return;
@@ -202,26 +205,46 @@ internal sealed class WidgetKit : IDisposable
         {
             _lastImage = null;
             Wallpaper = null;
+            LiveWallpaper = false;
+            return;
+        }
+        bool wasLive = LiveWallpaper;
+        LiveWallpaper = TileDesktop.HasLiveWallpaper();
+        if (UsesLiveBackdrop)
+        {
+            bool repaint = !wasLive && LiveWallpaper || Wallpaper != null;
+            _lastImage = null;
+            Wallpaper = null;
+            if (repaint) RefreshStickerMaterial();
             return;
         }
         var path = TileDesktop.WallpaperPath();
-        if (_lastImage == path) return;
+        if (_lastImage == path)
+        {
+            if (wasLive) RefreshStickerMaterial();
+            return;
+        }
         _loading = true;
         try
         {
             var result = path == null ? null : await TileWallpaper.LoadAsync(path);
-            if (_disposed) return;
+            if (_disposed || !Style.Glass || UsesLiveBackdrop || !_windows.Values.Any(w => w.Spec.Sticky)) return;
             _lastImage = path;
             Wallpaper = result;
-            foreach (var win in _windows.Values.Where(w => w.Spec.Sticky)) win.UpdateMaterial();
+            RefreshStickerMaterial();
         }
         finally { _loading = false; }
+    }
+
+    void RefreshStickerMaterial()
+    {
+        foreach (var win in _windows.Values.Where(w => w.Spec.Sticky)) win.UpdateMaterial();
     }
 
     public void Refresh()
     {
         if (_disposed) return;
-        if (_windows.Count == 0) { _lastImage = null; Wallpaper = null; return; }
+        if (_windows.Count == 0) { _lastImage = null; Wallpaper = null; LiveWallpaper = false; return; }
         var now = DateTime.UtcNow;
         if (now >= _nextCheck)
         {
@@ -330,7 +353,7 @@ internal sealed class WidgetKit : IDisposable
         {
             details.Visibility = tile.Visible ? Visibility.Visible : Visibility.Collapsed;
             caption.Text = tile.Fold != "" && tile.Visible ? "已靠边收起"
-                : tile.Sticky ? "贴在普通窗口下方，可采样本机壁纸" : "独立控制窗，保持在其他窗口上方";
+                : tile.Sticky ? "贴在普通窗口下方，支持静态壁纸和动态透底" : "独立控制窗，保持在其他窗口上方";
         }
         void ApplyChanges()
         {
@@ -347,16 +370,13 @@ internal sealed class WidgetKit : IDisposable
             layout.Add(FieldGroup("内容", Picker(["待办事项", "仅重要"], tile.Star ? 1 : 0, mode + "待办筛选", i =>
                 { tile.Star = i == 1; ApplyChanges(); })));
         details.Children.Add(ChoiceGrid(layout));
-        var tuck = new CheckBox { IsChecked = tile.Tuck, Content = "靠边半隐藏", MinWidth = 0, FontSize = 13, Foreground = BrushOf(Ink) };
-        tuck.Checked += ChangeTuck;
-        tuck.Unchecked += ChangeTuck;
-        void ChangeTuck(object sender, RoutedEventArgs e)
+        var tuck = ControlGlass.Toggle("靠边半隐藏", tile.Tuck, on =>
         {
-            tile.Tuck = tuck.IsChecked == true;
+            tile.Tuck = on;
             if (!tile.Tuck) tile.Fold = "";
             ApplyChanges();
-        }
-        details.Children.Add(Split(tuck, Btn("找回位置", () =>
+        });
+        details.Children.Add(Split(RowOf(9, Txt("靠边半隐藏", 13), tuck), Btn("找回位置", () =>
         {
             var reset = NewItem(tile.Timer, index);
             if (tile.GroupId != null) reset = OtherPlacement(reset);
@@ -380,12 +400,23 @@ internal sealed class WidgetKit : IDisposable
         void LoadDials()
         {
             settings.Children.Clear();
-            settings.Children.Add(Dial("折射", Style.Refraction, v => Style.Refraction = v));
-            settings.Children.Add(Dial("色散", Style.Dispersion, v => Style.Dispersion = v));
+            var source = Picker(["自动识别", "实时透底"], Style.LiveBackdrop ? 1 : 0, "贴纸背景来源", i =>
+            {
+                Style.LiveBackdrop = i == 1;
+                SaveAppearance();
+                RefreshWallpaper();
+                LoadDials();
+            });
+            settings.Children.Add(Split(Txt("背景来源", 13), source));
+            if (!UsesLiveBackdrop)
+            {
+                settings.Children.Add(Dial("折射", Style.Refraction, v => Style.Refraction = v));
+                settings.Children.Add(Dial("色散", Style.Dispersion, v => Style.Dispersion = v));
+            }
             settings.Children.Add(Dial("高光", Style.Shine, v => Style.Shine = v));
-            settings.Children.Add(Dial("模糊", Style.Frost, v => Style.Frost = v));
+            settings.Children.Add(Dial(UsesLiveBackdrop ? "底色浓度" : "模糊", Style.Frost, v => Style.Frost = v));
             settings.Children.Add(Split(
-                Txt("根据本机壁纸计算折射，无法读取时使用明暗主题玻璃。", 12, Muted, wrap: true),
+                Txt("静态壁纸可调折射与色散。动态壁纸实时透底，可调高光和底色浓度。", 12, Muted, wrap: true),
                 Btn("恢复默认", () =>
                 {
                     Style = new();
@@ -396,9 +427,10 @@ internal sealed class WidgetKit : IDisposable
         }
         var chevron = new Border();
         var disclosure = Hit(Split(RowOf(8, UI.Glyph("tune", 15, Muted), Txt("玻璃调校", 13, Ink, true)), chevron),
-            () => { _expanded = !_expanded; Expand(); }, "玻璃调校", true);
+            () => { _expanded = !_expanded; Expand(); }, "玻璃调校", fill: true, glassAtRest: true);
         disclosure.Padding = new(2, 2, 6, 2);
-        disclosure.MinHeight = 30;
+        disclosure.MinHeight = 34;
+        disclosure.CornerRadius = new(17);
         void Expand()
         {
             if (_expanded && settings.Children.Count == 0) LoadDials();
@@ -415,7 +447,7 @@ internal sealed class WidgetKit : IDisposable
 
     private Grid Dial(string title, int value, Action<int> setter)
     {
-        var label = Txt(title, 13); label.Width = 40;
+        var label = Txt(title, 13); label.Width = 60;
         var number = Txt(value + "%", 13, Muted); number.Width = 46;
         number.TextAlignment = TextAlignment.Right;
         var slider = new Slider { Minimum = 0, Maximum = 180, StepFrequency = 1, Value = value, Height = 26 };

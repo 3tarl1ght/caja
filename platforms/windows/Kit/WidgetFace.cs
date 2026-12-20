@@ -102,7 +102,7 @@ internal sealed partial class WidgetWindow
         {
             _counter.FontFamily = new FontFamily("Segoe UI Variable Display");
             var counter = _counter;
-            var add = Press(counter, "添加待办", App.NewTask, 16);
+            var add = Press(counter, "添加待办", App.CreateTaskFromSticker, 16);
             add.MinWidth = 32;
             var plus = Glyph("plus", 16);
             void Swap(bool hover) => add.Content = hover || add.FocusState == FocusState.Keyboard ? plus : counter;
@@ -162,7 +162,7 @@ internal sealed partial class WidgetWindow
         if (next.Length == 0)
         {
             string empty = Spec.Star ? "暂无重要事项" : "暂无待办";
-            var create = Press(Label(empty + "  ＋", 13), "添加待办", () => App.NewTask());
+            var create = Press(Label(empty + "  ＋", 13), "添加待办", Spec.Sticky ? App.CreateTaskFromSticker : App.NewTask);
             create.Height = Spec.Sticky ? 88 : 68;
             _rows.Children.Add(create);
         }

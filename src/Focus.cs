@@ -4,9 +4,15 @@ using System.Text.Json;
 namespace Caja.Local;
 
 public record TodoItem(string Id, string Title, bool Done, bool Star, string Category, string Note, DateTimeOffset Created, DateTimeOffset? Completed = null);
-public record Allocation(string Id, int Weight);
+public record Allocation(string Id, int Weight)
+{
+    public string? Color { get; init; }
+}
 public record Plan(DateOnly Date, string Start, int Total, int Every, int Rest, bool Day, string[][] Blocks, string[][] Periods, Allocation[] Tasks)
 {
+    public string? FreeFocusColor { get; init; }
+    public string? RestColor { get; init; }
+
     public static Plan Default(DateOnly date) => new(date, DateTime.Now.ToString("HH:mm"), 120, 30, 5, false,
         [], [["09:00", "11:30"], ["13:30", "17:00"]], []);
     public string Key => Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);

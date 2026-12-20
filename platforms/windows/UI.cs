@@ -16,7 +16,6 @@ internal static class UI
     internal const string Mint = "4D9784", Orange = "D49348", Violet = "9284AE";
     // Color is carried by data and state. Controls share an untinted surface.
     internal static string Accent => Night ? "8CBFFF" : "235EB6";
-    internal static string RestBlue => Night ? "86BAFF" : "3F7DC9";
     internal static string Jade => Night ? "68CDAF" : "268568";
     internal static string Iris => Night ? "BAABEB" : "765CA9";
     internal static string Graphite => Night ? "E5E5E6" : "383A3E";
@@ -25,7 +24,6 @@ internal static class UI
     internal static string Tint => Ink;
     internal static string Line => Night ? "414143" : "E7E7E8";
     internal static string Paper => Night ? "28282A" : "FFFFFF";
-    internal static string WorkspaceColor => Night ? "19191B" : "F7F7F8";
     internal static string Soft => Night ? "343436" : "EEEEEF";
     internal static string Hover => Night ? "444446" : "E6E6E8";
     internal static Color Rgb(string hex, byte alpha = 255) => Color.FromArgb(alpha, Convert.ToByte(hex[..2], 16), Convert.ToByte(hex[2..4], 16), Convert.ToByte(hex[4..6], 16));
@@ -107,7 +105,7 @@ internal static class UI
     internal static Border Rule() => new() { Height = 1, Background = BrushOf(Line) };
     internal static Border Dot(string color, double size = 8) => new() { Background = BrushOf(color), Width = size, Height = size, CornerRadius = new(size / 2), VerticalAlignment = VerticalAlignment.Center };
     internal static ScrollViewer Scroll(UIElement element) => new() { Content = element, HorizontalScrollMode = ScrollMode.Disabled, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-    internal static Button Hit(UIElement content, Action click, string name, bool fill = false, bool glassAtRest = false)
+    internal static Button Hit(UIElement content, Action? click, string name, bool fill = false, bool glassAtRest = false, bool cardSurface = false)
     {
         var b = new Button
         {
@@ -122,8 +120,8 @@ internal static class UI
             VerticalAlignment = VerticalAlignment.Center
         };
         AutomationProperties.SetName(b, name);
-        b.Click += (_, _) => click();
-        ControlGlass.Attach(b, glassAtRest);
+        if (click != null) b.Click += (_, _) => click();
+        ControlGlass.Attach(b, glassAtRest, cardSurface);
         return b;
     }
     internal static Button Btn(string title, Action click, string? icon = null, bool primary = false, bool plain = false)
@@ -140,7 +138,8 @@ internal static class UI
         var b = Hit(Glyph(icon, size, color), click, title, glassAtRest: true); b.Width = 32; b.Height = 32; b.CornerRadius = new(16);
         ToolTipService.SetToolTip(b, title); return b;
     }
-    internal static TextBox Field(string hint, string value = "", int max = 200) => new TextBox { PlaceholderText = hint, Text = value, MaxLength = max, CornerRadius = new(11), MinHeight = 36 }.WithMenu();
+    internal static TextBox Field(string hint, string value = "", int max = 200, bool plain = false) =>
+        new TextBox { PlaceholderText = hint, Text = value, MaxLength = max, CornerRadius = new(11), MinHeight = 36 }.WithMenu(plain: plain);
     internal static string ClockText(int sec) => sec >= 3600 ? $"{sec / 3600}:{sec / 60 % 60:D2}:{sec % 60:D2}" : $"{sec / 60:D2}:{sec % 60:D2}";
     internal static string TimeText(int min) => (min >= 1440 ? $"+{min / 1440} 天 " : "") + $"{min / 60 % 24:D2}:{min % 60:D2}";
     internal static string Duration(int minutes) => minutes >= 60 ? $"{minutes / 60} 小时" + (minutes % 60 == 0 ? "" : $" {minutes % 60} 分钟") : $"{minutes} 分钟";

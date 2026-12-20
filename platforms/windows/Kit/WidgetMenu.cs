@@ -57,10 +57,10 @@ internal sealed class WidgetMenu : Window
                 continue;
             }
             var content = RowOf(11, UI.Glyph(item.Symbol, 16, Ink), Txt(item.Label, 14, Ink));
-            var button = Hit(content, () => Dismiss(item.Invoke), item.Label, true);
+            var button = Hit(content, () => Dismiss(item.Invoke), item.Label, fill: true, glassAtRest: item.Enabled);
             button.MinHeight = 35;
             button.Padding = new(11, 5, 11, 5);
-            button.CornerRadius = new(9);
+            button.CornerRadius = new(17);
             button.IsEnabled = item.Enabled;
             if (item.Enabled) actions.Add(button);
             else content.Opacity = .46;

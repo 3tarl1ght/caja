@@ -33,14 +33,13 @@ internal sealed partial class LibraryViews
         {
             ItemsSource = RetentionLabels,
             SelectedIndex = index >= 0 ? index : 3,
-            Width = 108,
-            CornerRadius = new CornerRadius(9)
+            Width = 108
         };
         AutomationProperties.SetName(retention, "新内容保留时长");
         var input = BodyField("输入随手要用的文字", height: 78);
         AutomationProperties.SetAutomationId(input, "TransferBody");
         var list = Column();
-        var search = new TextBox { PlaceholderText = "搜索暂存文字或图片名", CornerRadius = new CornerRadius(9) }.WithMenu();
+        var search = EditKit.Search("搜索暂存文字或图片名");
         AutomationProperties.SetName(search, "搜索中转记录");
         var count = Hint("");
         var items = Array.Empty<TransferEntry>();

@@ -214,7 +214,7 @@ internal sealed partial class WidgetWindow : Window
         else
         {
             menu.Add(new("打开待办事项", "tasks", () => App.Open("tasks")));
-            menu.Add(new("添加待办", "plus", App.NewTask));
+            menu.Add(new("添加待办", "plus", Spec.Sticky ? App.CreateTaskFromSticker : App.NewTask));
             menu.Add(new(Spec.Star ? "显示全部待办" : "仅显示重要事项", Spec.Star ? "list" : "star", () => Change(() => Spec.Star = !Spec.Star)));
         }
         menu.Add(null);
@@ -236,8 +236,10 @@ internal sealed partial class WidgetWindow : Window
         _highContrast = _accessibility.HighContrast;
         var style = Spec.Sticky ? _kit.Style with { } : new WidgetAppearance();
         bool glass = style.Glass && !_highContrast;
-        bool white = glass && style.Ink != "auto" ? style.Ink != "dark" : App.Dark;
-        var texture = glass && Spec.Sticky ? _kit.Wallpaper : null;
+        bool live = glass && Spec.Sticky && _kit.UsesLiveBackdrop;
+        bool clearLive = live && _customCorners;
+        bool white = glass && style.Ink != "auto" ? style.Ink != "dark" : clearLive || App.Dark;
+        var texture = glass && Spec.Sticky && !live ? _kit.Wallpaper : null;
         if (texture != null)
         {
             var screen = _kit.MonitorOf(Spec);
@@ -277,17 +279,28 @@ internal sealed partial class WidgetWindow : Window
             catch (COMException) { acrylic = false; }
         }
         var tint = glass && texture == null ? Rgb(white ? "242731" : "E0E6F0") : white ? Colors.Black : Colors.White;
-        tint.A = texture != null ? (byte)0 : acrylic
-            ? (byte)Math.Clamp(48 + style.Frost * .27, 48, 105)
-            : glass && _customCorners ? (byte)(Spec.Sticky ? 172 + style.Frost * .36 : 222) : (byte)255;
+        if (clearLive)
+        {
+            // Keep the moving background visible. Auto ink uses white on a
+            // neutral scrim, with density adjustable for brighter wallpaper.
+            tint = Rgb(white ? "0B1420" : "DCE4EE",
+                (byte)Math.Clamp(white ? 28 + style.Frost * .72 : 66 + style.Frost * .62, 20, 190));
+        }
+        else
+        {
+            tint.A = texture != null ? (byte)0 : acrylic
+                ? (byte)Math.Clamp(48 + style.Frost * .27, 48, 105)
+                : glass && _customCorners ? (byte)(Spec.Sticky ? 172 + style.Frost * .36 : 222) : (byte)255;
+        }
         _tint.Background = new SolidColorBrush(_highContrast ? new UISettings().GetColorValue(UIColorType.Background) : tint);
         if (_highContrast) _ink.Color = new UISettings().GetColorValue(UIColorType.Foreground);
         // Only add a rim to surfaces without the wallpaper shader.
         var light = glass && texture == null && style.Shine > 0 ? style.Shine / 100.0 : 0;
         _reflection.CornerRadius = new(Radius);
         _reflection.BorderThickness = new(light > 0 ? 1 : 0);
-        _reflection.BorderBrush = light > 0 ? AcrylicLight(light, true) : null;
-        _reflection.Background = light > 0 ? AcrylicLight(light, false) : null;
+        _reflection.BorderBrush = light > 0 ? AcrylicLight(clearLive ? light * .58 : light, true) : null;
+        // A white face gradient washes out dark scenes even at low tint density.
+        _reflection.Background = light > 0 && !clearLive ? AcrylicLight(light, false) : null;
     }
 
     private static LinearGradientBrush AcrylicLight(double intensity, bool edge)

@@ -6,36 +6,47 @@ internal sealed partial class MainWindow
     string query = "", category = "";
     int status;
     double scrollOffset;
-    async void EditTask(TodoItem? task = null)
+    async void EditTask(TodoItem? task = null, bool fromSticker = false)
     {
-        var title = Field("要做什么？", task?.Title ?? "", 250);
+        var title = Field("要做什么？", task?.Title ?? "", 250, plain: fromSticker);
+        AutomationProperties.SetAutomationId(title, "TaskTitle");
+        if (fromSticker)
+        {
+            title.Height = 40;
+            title.Padding = new(12, 8, 12, 8);
+        }
         var detail = Field("补充说明", task?.Note ?? "", 8000);
         detail.AcceptsReturn = true; detail.TextWrapping = TextWrapping.Wrap; detail.Height = 105;
-        var group = Field("未分类", task?.Category ?? category, 30);
-        var star = new CheckBox { Content = "标为重要", IsChecked = task?.Star ?? page == "star" };
-        var box = Col(10, Txt("事项", 13, Muted), title, Txt("备注", 13, Muted), detail, Txt("分类", 13, Muted), group, star);
-        var cats = app.Tasks.Select(t => t.Category).Where(s => s != "").Distinct().Take(4).ToList();
-        if (cats.Count > 0)
+        var group = new CajaChoice
         {
-            var chips = RowOf(6);
-            foreach (string cat in cats)
-            {
-                var chip = Btn(cat, () => group.Text = cat);
-                chip.MaxWidth = (468 - (cats.Count - 1) * 6) / cats.Count;
-                ToolTipService.SetToolTip(chip, cat);
-                chips.Children.Add(chip);
-            }
-            box.Children.Insert(6, chips);
-        }
+            ItemsSource = app.Categories, IsEditable = true, PlaceholderText = "未分类",
+            EditorMaxLength = TaskCategory.MaxLength, Text = task?.Category ?? category
+        };
+        AutomationProperties.SetName(group, "待办分类");
+        var warning = Txt("", 13, Night ? "FF9B89" : "C13323", wrap: true);
+        warning.Visibility = Visibility.Collapsed;
+        var star = new CheckBox { Content = "标为重要", IsChecked = task?.Star ?? page == "star" };
+        var box = Col(10, Txt("事项", 13, Muted), title, Txt("备注", 13, Muted), detail,
+            Txt("分类", 13, Muted), group, warning, star);
         var dialog = Dialog(task == null ? "新建待办" : "编辑待办", box, task == null ? "添加" : "保存");
         if (task != null) dialog.SecondaryButtonText = "删除";
         dialog.Opened += (_, _) => title.Focus(FocusState.Programmatic);
-        dialog.PrimaryButtonClick += (_, e) => { if (title.Text.Trim() == "") { title.PlaceholderText = "请填写事项"; e.Cancel = true; } };
+        string chosenCategory = "";
+        dialog.PrimaryButtonClick += (_, e) =>
+        {
+            if (title.Text.Trim() == "")
+            {
+                title.PlaceholderText = "请填写事项"; title.Focus(FocusState.Programmatic); e.Cancel = true;
+                return;
+            }
+            try { chosenCategory = app.ResolveCategory(group.Text); }
+            catch (ArgumentException error) { warning.Text = error.Message; warning.Visibility = Visibility.Visible; e.Cancel = true; }
+        };
         bool delete = false; dialog.SecondaryButtonClick += (_, _) => delete = true;
         if (await Show(dialog))
         {
             var item = task ?? new TodoItem(Guid.NewGuid().ToString("N"), "", false, false, "", "", DateTimeOffset.Now);
-            app.Save(item with { Title = title.Text.Trim(), Star = star.IsChecked == true, Note = detail.Text.Trim(), Category = group.Text.Trim() });
+            app.Save(item with { Title = title.Text.Trim(), Star = star.IsChecked == true, Note = detail.Text.Trim(), Category = chosenCategory });
             if (page is "tasks" or "star") { status = 0; query = ""; category = ""; scrollOffset = 0; }
             Notify(task == null ? "已添加待办" : "已保存");
         }
@@ -102,11 +113,14 @@ internal sealed partial class MainWindow
     FrameworkElement TasksPage()
     {
         var list = Col(2);
-        var search = Field("搜索标题、备注或分类", query); search.MinWidth = 190;
+        var search = EditKit.Search("搜索标题、备注或分类", query);
+        AutomationProperties.SetName(search, "搜索待办");
+        search.MinWidth = 190;
         var tabs = new CajaChoice { ItemsSource = new[] { "全部状态", "未完成", "已完成" }, SelectedIndex = status, MinWidth = 124 };
-        var categories = new[] { "全部分类" }.Concat(app.Tasks.Select(t => t.Category).Where(s => s.Length > 0).Distinct().Order()).ToArray();
-        if (!categories.Contains(category)) category = "";
-        var filter = new CajaChoice { ItemsSource = categories, SelectedIndex = category == "" ? 0 : Array.IndexOf(categories, category), MinWidth = 124, MaxWidth = 180 };
+        var names = app.Categories;
+        var categories = new[] { "全部分类" }.Concat(names).ToArray();
+        if (!names.Contains(category)) category = "";
+        var filter = new CajaChoice { ItemsSource = categories, SelectedIndex = category == "" ? 0 : Array.IndexOf(names, category) + 1, MinWidth = 124, MaxWidth = 180 };
         var viewer = Scroll(list); viewer.Loaded += (_, _) => viewer.ChangeView(null, scrollOffset, null, true); viewer.ViewChanged += (_, _) => scrollOffset = viewer.VerticalOffset;
         void Populate()
         {
@@ -120,12 +134,12 @@ internal sealed partial class MainWindow
         tabs.SelectionChanged += (_, _) => { status = tabs.SelectedIndex; Populate(); };
         filter.SelectionChanged += (_, _) => { category = filter.SelectedIndex <= 0 ? "" : categories[filter.SelectedIndex]; Populate(); };
         Populate();
-        return Sections(Header(modules[page].Name, "", Btn("专注计划", () => Go("focus"), "focus"), Btn("新建待办", app.NewTask, "plus", true)),
+        return Sections(Header(modules[page].Name, "", Btn("分类管理", () => Go("categories"), "folder"), Btn("专注计划", () => Go("focus"), "focus"), Btn("新建待办", app.NewTask, "plus", true)),
             Sections(Split(search, RowOf(10, filter, tabs)), Card(viewer, 15)));
     }
     static FrameworkElement Empty(string icon, string label, string detail, Button action)
     {
-        var badge = new Border { Background = BrushOf(Hover), CornerRadius = new(16), Width = 50, Height = 50, Child = IconKit.Module(icon, 24) };
+        var badge = new Border { Background = BrushOf(icon == "tasks" ? Jade : Ink, Night ? (byte)27 : (byte)14), CornerRadius = new(16), Width = 50, Height = 50, Child = IconKit.Module(icon, 24) };
         var p = Col(9, badge, Txt(label, 16, Ink, true), Txt(detail, 13, Muted), action);
         foreach (FrameworkElement child in p.Children) child.HorizontalAlignment = HorizontalAlignment.Center;
         p.Margin = new(0, 20, 0, 13); p.VerticalAlignment = VerticalAlignment.Center; return p;

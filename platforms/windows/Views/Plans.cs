@@ -9,6 +9,7 @@ internal sealed partial class MainWindow
     FrameworkElement PlansPage()
     {
         var plan = app.Plan; var s = app.Schedule;
+        var planColors = new PlanColors(plan);
         var date = new CajaDate { Date = new DateTimeOffset(plan.Date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Local)), MinWidth = 143, Width = 156, DateFormat = "year month day" };
         date.DateChanged += (_, e) => { if (e.NewDate is { } d && DateOnly.FromDateTime(d.DateTime) != app.Date) { planScroll = 0; app.SelectDate(DateOnly.FromDateTime(d.DateTime)); } };
         var header = Header("专注计划", "", Btn("今天", () => app.SelectDate(AppServices.Today), null, false, true), date, Btn("安排时间", EditSchedule, "tune", true));
@@ -40,35 +41,52 @@ internal sealed partial class MainWindow
         }
         var sum = Txt($"{s.Focus} 分钟专注   ·   {s.Rest + s.Gap} 分钟休息" + (s.Skip > 0 ? $"   ·   跳过 {s.Skip} 分钟" : ""), 13, Muted, false, true);
         var timeline = new Grid { Height = 14, CornerRadius = new(7), ColumnSpacing = 2 };
-        foreach (var part in s.Segments.Take(300))
+        int time = s.Start;
+        void AddSlice(int end, string color, string title)
         {
-            var color = part.Type switch { "work" => Graphite, "skip" => Line, _ => RestBlue };
-            timeline.ColumnDefinitions.Add(new() { Width = new(Math.Max(1, part.End - part.Start), GridUnitType.Star) });
-            var slice = new Border { Background = BrushOf(color) };
-            ToolTipService.SetToolTip(slice, $"{TimeText(part.Start)} – {TimeText(part.End)}   {PartTitle(part.Type)}");
+            timeline.ColumnDefinitions.Add(new() { Width = new(end - time, GridUnitType.Star) });
+            var slice = new Border { Background = BrushOf(color), BorderBrush = BrushOf(Ink, 20), BorderThickness = new(0, 1, 0, 1) };
+            ToolTipService.SetToolTip(slice, $"{TimeText(time)} – {TimeText(end)}   {title}");
             Grid.SetColumn(slice, timeline.ColumnDefinitions.Count - 1); timeline.Children.Add(slice);
+            time = end;
         }
-        var agenda = Col(13, Split(Txt(plan.Day ? "全天分段" : "连续计时", 18, Ink, true), Btn(TimeText(s.Start) + " – " + TimeText(s.End), ShowTimeline, "clock", false, true)), timeline, sum);
+        foreach (var phase in s.Phases(plan).Take(300))
+        {
+            AddSlice(time + phase.Seconds / 60, planColors.ForPhase(phase), PhaseTitle(phase));
+        }
+        if (time < s.End) AddSlice(s.End, Line, "其余时段");
+        var colorActions = RowOf(8, PlanColorButton("休息", planColors.Rest, () => EditPlanColor(plan.Date, "休息", plan.RestColor, AutomaticRest,
+            (p, color) => p with { RestColor = color })));
+        if (plan.Tasks.Length == 0)
+            colorActions.Children.Add(PlanColorButton("自由专注", planColors.FreeFocus, () => EditPlanColor(plan.Date, "自由专注", plan.FreeFocusColor, AutomaticFocus,
+                (p, color) => p with { FreeFocusColor = color })));
+        var agenda = Col(13, Split(Txt(plan.Day ? "全天分段" : "连续计时", 18, Ink, true), Btn(TimeText(s.Start) + " – " + TimeText(s.End), ShowTimeline, "clock", false, true)), TimelineGlass.Wrap(timeline), sum, colorActions);
         var rows = Col(8, Split(Txt("分配专注时间", 17, Ink, true), Txt($"{plan.Tasks.Length} 项", 13, Muted)));
         if (plan.Tasks.Length == 0) rows.Children.Add(Txt("拖入待办，或点击待办旁的 ＋。未分配的时间用于自由专注。", 13, Muted, false, true));
         for (int i = 0; i < plan.Tasks.Length; i++)
         {
             int k = i; var task = plan.Tasks[i]; int minutes = s.Minutes[i];
-            var title = Txt(TaskName(task.Id), 14, Ink, true);
+            string name = TaskName(task.Id);
+            var swatch = PlanColorButton(name, planColors.Tasks[i], () => EditPlanColor(plan.Date, name, task.Color, AutomaticTask(k),
+                (p, color) => p with { Tasks = p.Tasks.Select(a => a.Id == task.Id ? a with { Color = color } : a).ToArray() }), true);
+            var taskLabel = new Grid { ColumnSpacing = 7 };
+            taskLabel.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
+            taskLabel.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) });
+            var title = Txt(name, 14, Ink, true);
+            Grid.SetColumn(title, 1);
+            taskLabel.Children.Add(swatch);
+            taskLabel.Children.Add(title);
             var up = IconBtn("up", "提前", () => MoveAllocation(k, -1), Muted, 13); up.IsEnabled = k > 0;
             var down = IconBtn("down", "延后", () => MoveAllocation(k, 1), Muted, 13); down.IsEnabled = k < plan.Tasks.Length - 1;
             var remove = IconBtn("close", "移出计划", () => app.Update(plan with { Tasks = plan.Tasks.Where(t => t.Id != task.Id).ToArray() }), Muted, 12);
             var amount = Btn($"{minutes} 分钟", () => Adjust(k), null, false, true); amount.IsEnabled = plan.Tasks.Length > 1;
             var percent = Txt($"{100d * minutes / s.Focus:0.#}%", 13, Muted);
-            var titleBar = Split(title, RowOf(2, percent, amount, up, down, remove));
-            var bar = new Border { Background = BrushOf(colors[i % colors.Length]), Width = 4, CornerRadius = new(2), HorizontalAlignment = HorizontalAlignment.Left, Height = 16, VerticalAlignment = VerticalAlignment.Center };
-            title.Margin = new(12, 0, 0, 0); titleBar.Children.Add(bar);
-            rows.Children.Add(titleBar);
+            rows.Children.Add(Split(taskLabel, RowOf(2, percent, amount, up, down, remove)));
             if (plan.Tasks.Length > 1)
             {
                 var slider = new Slider { Minimum = 1, Maximum = s.Focus - plan.Tasks.Length + 1, StepFrequency = 1, Value = minutes, Height = 26 };
-                GlassThumb.Attach(slider, colors[i % colors.Length],
-                    plan.Tasks.Length == 2 ? colors[1 - i] : Night ? "545457" : "DEDEE0");
+                GlassThumb.Attach(slider, planColors.Tasks[i].Hex,
+                    plan.Tasks.Length == 2 ? planColors.Tasks[1 - i].Hex : Night ? "545457" : "DEDEE0", pressOptics: true);
                 AutomationProperties.SetName(slider, "调整 " + TaskName(task.Id));
                 slider.ValueChanged += (_, e) => { percent.Text = $"{e.NewValue:0} 分 · {e.NewValue * 100 / s.Focus:0.#}%"; amount.Visibility = Visibility.Collapsed; };
                 void Apply()
@@ -135,18 +153,29 @@ internal sealed partial class MainWindow
         };
         if (await Show(dialog) && next != null) app.Update(next);
     }
-    static string PartTitle(string type) => type switch { "work" => "专注", "gap" => "时段间休息", "skip" => "跳过", "break" => "短休", _ => type };
+    string PhaseTitle(Phase phase) => phase.Type switch
+    {
+        "work" => TaskName(phase.Id),
+        "gap" => "时段间休息",
+        "skip" => "跳过",
+        "break" => "短休",
+        _ => phase.Type
+    };
     async void ShowTimeline()
     {
-        int current = app.Schedule.Start;
+        var plan = app.Plan;
+        var schedule = app.Schedule;
+        var colors = new PlanColors(plan);
+        int current = schedule.Start;
         var table = Col(12);
-        foreach (var phase in app.Schedule.Phases(app.Plan).Take(300))
+        foreach (var phase in schedule.Phases(plan).Take(300))
         {
-            var name = phase.Type == "work" ? TaskName(phase.Id) : PartTitle(phase.Type);
-            table.Children.Add(Split(Txt(name, 14, phase.Type == "work" ? Tint : Muted), Txt($"{TimeText(current)} – {TimeText(current + phase.Seconds / 60)}", 13, Muted)));
-            current += phase.Seconds / 60;
+            int end = current + phase.Seconds / 60;
+            var name = Txt(PhaseTitle(phase), 14, phase.Type == "work" ? Ink : Muted);
+            table.Children.Add(Split(RowOf(8, PlanColorDot(colors.ForPhase(phase)), name), Txt($"{TimeText(current)} – {TimeText(end)}", 13, Muted)));
+            current = end;
         }
-        if (current < app.Schedule.End) table.Children.Add(Txt("仅显示前 300 段", 12, Muted));
+        if (current < schedule.End) table.Children.Add(Txt("仅显示前 300 段", 12, Muted));
         var sc = Scroll(table); sc.MaxHeight = 410;
         var dlg = Dialog("计划时间表", sc, ""); dlg.CloseButtonText = "关闭"; dlg.DefaultButton = ContentDialogButton.Close; await Show(dlg);
     }

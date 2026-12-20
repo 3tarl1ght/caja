@@ -54,11 +54,14 @@ public sealed class DailyHistory
     public IReadOnlyList<string> Done(DateOnly date) => Days.GetValueOrDefault(date) ?? [];
     public IReadOnlyList<DateOnly> Dates => Days.Keys.OrderDescending().ToArray();
 
-    public void SaveDetails(TodoItem task)
+    public void SaveDetails(TodoItem task, string? categoryToKeep = null)
     {
         // A widget can complete a task while its edit dialog is still open.
         var current = store.Get<TodoItem>("tasks", task.Id);
-        store.Put("tasks", task.Id, task with { Done = current?.Done ?? false, Completed = current?.Completed });
+        var edit = Workspace.Edit.Save("tasks", task.Id, task with { Done = current?.Done ?? false, Completed = current?.Completed });
+        if (TaskCategory.IsValid(categoryToKeep) && store.Get<TaskCategory>(TaskCategory.Bucket, categoryToKeep!) == null)
+            store.Write(new TaskCategory(categoryToKeep!).Save(), edit);
+        else store.Write(edit);
     }
 
     public void Toggle(string id)
