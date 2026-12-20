@@ -1,0 +1,8 @@
+<resources>
+    <color name="launch_canvas">#202022</color>
+    <color name="launch_ink">#F5F6FA</color>
+    <color name="launch_paper">#333539</color>
+    <color name="launch_edge">#484B53</color>
+    <color name="launch_blue">#354D73</color>
+    <color name="launch_peach">#775437</color>
+</resources>

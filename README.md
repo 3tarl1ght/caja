@@ -7,6 +7,14 @@
 
 ## 开始使用
 
+### Android 0.1.0
+
+支持 **Android 12 及以上**。提供待办、专注计时、日报与周报、文本收藏和临时中转。资料保存在手机本地。可在「更多」的「外观」中切换 AndroidLiquidGlass 和 COUI-Kit。
+
+[下载 Android APK](https://github.com/3tarl1ght/caja/releases/download/android-v0.1.0/Caja-0.1.0-android.apk)　[版本与校验清单](https://github.com/3tarl1ght/caja/releases/tag/android-v0.1.0)　[源码与构建说明](platforms/android-offline/README.md)
+
+### Windows 0.2.10
+
 支持 **Windows 11 x64**。无需注册，数据保存在本机。便携版已包含运行时，日常使用不需要联网。
 
 | 下载 | 使用方式 |
