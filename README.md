@@ -7,16 +7,14 @@
 
 ## 开始使用
 
-[下载 Caja 0.2.12 合集](https://github.com/3tarl1ght/caja/releases/download/v0.2.12/Caja-0.2.12.zip)　[校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.2.12/SHA256SUMS.txt)
+在 [Caja 0.2.12 的 Assets](https://github.com/3tarl1ght/caja/releases/tag/v0.2.12) 中按设备下载对应文件即可。两端资料各自保存在本机。
 
-Windows 和 Android 客户端在同一个 ZIP 中。下载后解压，按设备选择相应的文件夹。两端资料各自保存在本机。
+| 平台 | 下载 | 使用方式 |
+| --- | --- | --- |
+| Windows 11 x64 | [便携版 ZIP](https://github.com/3tarl1ght/caja/releases/download/v0.2.12/Caja-0.2.12-windows-x64.zip) | 完整解压后运行 `Caja.exe`。已包含运行时，请保留同目录的其他文件。 |
+| Android 12 及以上 | [安装包 APK](https://github.com/3tarl1ght/caja/releases/download/v0.2.12/Caja-0.2.12-android.apk) | 在手机上直接安装，已有离线版可覆盖安装。[源码与构建说明](https://github.com/3tarl1ght/caja/tree/v0.2.12/platforms/android-offline) |
 
-| 平台 | 使用方式 |
-| --- | --- |
-| Android 12 及以上 | 在手机上安装 `Android/Caja-0.2.12-android.apk`。已有离线版可直接覆盖安装。[源码与构建说明](platforms/android-offline/README.md) |
-| Windows 11 x64 | 打开完整解压后的 `Windows-x64` 文件夹，运行 `Caja.exe`。便携版已包含运行时，请保留同目录的其他文件。 |
-
-可在 PowerShell 中运行 `Get-FileHash .\Caja-0.2.12.zip -Algorithm SHA256`，对照校验清单。Windows 版暂未进行代码签名，系统可能显示未知发布者。请从本项目的 Releases 下载。
+两个文件的 SHA-256 值见[校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.2.12/SHA256SUMS.txt)。Windows 版暂未进行代码签名，系统可能显示未知发布者。请从本项目的 Releases 下载。
 
 ### Windows 升级说明
 
