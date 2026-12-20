@@ -54,7 +54,7 @@ function Copy-CajaNotices([string]$Destination) {
     $previews = Join-Path $docs 'previews'
     $null = [IO.Directory]::CreateDirectory($previews)
     foreach ($name in @('widgets', 'widgets-light', 'widgets-dark', 'tasks', 'focus', 'schedule',
-                        'widget-library', 'daily', 'weekly', 'favorites', 'transfer', 'activity', 'focus-dark')) {
+                        'widget-library', 'daily', 'weekly', 'favorites', 'transfer', 'activity', 'focus-dark', 'workbench-dark')) {
         Copy-Item -LiteralPath "$PSScriptRoot/docs/previews/$name.png" -Destination $previews -Force
     }
 }

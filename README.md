@@ -5,18 +5,16 @@
   <p><a href="https://github.com/3tarl1ght/caja/releases/latest">下载 Windows 版</a> · <a href="#界面预览">界面预览</a> · <a href="docs/guide.md">使用指南</a> · <a href="https://github.com/3tarl1ght/caja/issues">反馈问题</a></p>
 </div>
 
-![Caja 工作台，展示专注趋势、时间安排、待办事项和近期动态](docs/workbench.png)
-
 ## 开始使用
 
 支持 **Windows 11 x64**。无需注册，数据保存在本机。便携版已包含运行时，日常使用不需要联网。
 
 | 下载 | 使用方式 |
 | --- | --- |
-| [便携版](https://github.com/3tarl1ght/caja/releases/download/v0.2.9/Caja-0.2.9-windows-x64.zip) | 完整解压后运行 `Caja.exe`，请保留同目录的其他文件 |
-| [校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.2.9/SHA256SUMS.txt) | 在 PowerShell 中运行 `Get-FileHash .\Caja-0.2.9-windows-x64.zip -Algorithm SHA256`，对照同名文件的校验值 |
+| [便携版](https://github.com/3tarl1ght/caja/releases/download/v0.2.10/Caja-0.2.10-windows-x64.zip) | 完整解压后运行 `Caja.exe`，请保留同目录的其他文件 |
+| [校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.2.10/SHA256SUMS.txt) | 在 PowerShell 中运行 `Get-FileHash .\Caja-0.2.10-windows-x64.zip -Algorithm SHA256`，对照同名文件的校验值 |
 
-0.2.9 暂未进行 Windows 代码签名，系统可能显示未知发布者。请从本项目的 Releases 下载。
+0.2.10 暂未进行 Windows 代码签名，系统可能显示未知发布者。请从本项目的 Releases 下载。
 
 **从旧版升级**　请先保存编辑并在设置中备份资料，退出旧版 Caja（包括托盘中的实例）。将 ZIP 完整解压到新文件夹后运行 Caja.exe。首次启动会尝试导入旧版资料，原目录中的文件会保留。
 
@@ -37,33 +35,17 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <a href="docs/previews/tasks.png"><img src="docs/previews/tasks.png" alt="按分类筛选待办，用星标标出重要事项"></a><br>
-      <strong>待办事项</strong> · 分类与星标
+      <a href="docs/workbench.png"><img src="docs/workbench.png" alt="Caja 浅色模式工作台，展示专注趋势、计划圆环与待办事项"></a><br>
+      <strong>浅色工作台</strong>
     </td>
     <td width="50%" align="center">
-      <a href="docs/previews/weekly.png"><img src="docs/previews/weekly.png" alt="勾选每日记录整理周报，查看历史版本"></a><br>
-      <strong>周报记录</strong> · 从日报汇总
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <a href="docs/previews/favorites.png"><img src="docs/previews/favorites.png" alt="按分类浏览收藏的笔记、清单和常用模板"></a><br>
-      <strong>文本收藏</strong> · 笔记与模板
-    </td>
-    <td width="50%" align="center">
-      <a href="docs/previews/activity.png"><img src="docs/previews/activity.png" alt="深色工作台展示近七天的完成情况与专注计划"></a><br>
-      <strong>深色模式</strong> · 近七天完成情况
+      <a href="docs/previews/workbench-dark.png"><img src="docs/previews/workbench-dark.png" alt="Caja 深色模式工作台，展示专注趋势、计划圆环与待办事项"></a><br>
+      <strong>深色工作台</strong>
     </td>
   </tr>
 </table>
 
 以上为 Windows 版演示数据。桌面贴纸使用示例壁纸，点击图片可查看原图。
-
-## 数据与隐私
-
-本版不提供跨设备同步。数据库默认位于系统文档目录下的 `江苏有线镇江分公司\Caja`，正文未加密。可以在设置中创建和还原备份。[使用指南](docs/guide.md)说明了如何备份和还原资料。
-
-AI 功能默认不连接模型。配置兼容 Chat Completions 的本机或 HTTPS 接口后，仅当你主动生成并确认时，才向该接口发送选中的材料。密钥由当前 Windows 用户的 DPAPI 保护，不进入应用备份。反馈问题时请勿上传个人资料库、密钥或未经脱敏的工作记录。
 
 ## 从源码构建
 
@@ -85,7 +67,7 @@ $exe = '../artifacts/windows-x64/Caja.exe'
 ./tests/Corners-Windows.ps1 -Exe $exe
 ```
 
-[排程核心](https://github.com/3tarl1ght/caja/tree/v0.2.9/core) 使用 Rust 和 C ABI，`src` 包含计时、归档、存储与备份逻辑，`platforms/windows` 包含 WinUI 3 客户端和桌面组件。
+[排程核心](https://github.com/3tarl1ght/caja/tree/v0.2.10/core) 使用 Rust 和 C ABI，`src` 包含计时、归档、存储与备份逻辑，`platforms/windows` 包含 WinUI 3 客户端和桌面组件。
 
 ## 使用范围
 

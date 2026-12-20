@@ -15,36 +15,45 @@ internal static class ProfileFolder
 
     internal static string Resolve()
     {
-        int result = SHGetKnownFolderPath(in Documents, 0, 0, out var path);
+        if (DocumentsDirectory() is not { } documents) return Local;
+        var folder = Path.Combine(documents, "Caja");
         try
         {
-            if (result == 0)
-            {
-                var folder = Path.Combine(Marshal.PtrToStringUni(path)!, "江苏有线镇江分公司", "Caja");
-                try
-                {
-                    Directory.CreateDirectory(folder);
-                    // Verify write access even when the directory already exists.
-                    using var probe = new FileStream(Path.Combine(folder, Guid.NewGuid().ToString("N")),
-                        FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
-                    return folder;
-                }
-                catch (UnauthorizedAccessException) { }
-                catch (IOException) { }
-            }
+            Directory.CreateDirectory(folder);
+            using var probe = new FileStream(Path.Combine(folder, Guid.NewGuid().ToString("N")),
+                FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
+            return folder;
         }
-        finally { Marshal.FreeCoTaskMem(path); }
+        catch (UnauthorizedAccessException) { }
+        catch (IOException) { }
         return Local;
     }
 
-    internal static bool Migrate(string destination)
+    static string? DocumentsDirectory()
+    {
+        int result = SHGetKnownFolderPath(in Documents, 0, 0, out var path);
+        try { return result == 0 ? Marshal.PtrToStringUni(path) : null; }
+        finally { Marshal.FreeCoTaskMem(path); }
+    }
+
+    internal static bool Migrate(string destination) => Migrate(destination, DocumentsDirectory(), Local,
+        Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), AppContext.BaseDirectory);
+
+    internal static bool Migrate(string destination, string? documents, string local, string desktop, string application)
     {
         var database = Path.Combine(destination, "caja.db");
         if (File.Exists(database)) return true;
-        var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-        var legacy = new[] { Path.Combine(Local, "Offline"), Path.Combine(desktop, "Caja"),
-            desktop, Path.Combine(AppContext.BaseDirectory, "Offline"), AppContext.BaseDirectory };
-        var source = legacy.FirstOrDefault(folder => folder.Length > 0 && File.Exists(Path.Combine(folder, "caja.db")));
+        var nested = FindNestedProfiles(documents, destination);
+        if (nested.Length > 1)
+        {
+            MessageBox(0, "找到多个旧版 Caja 资料目录。请在旧版确认正在使用的资料并备份，将其他副本暂时移出文档目录后，再打开新版。", "Caja", 0x30);
+            return false;
+        }
+        var legacy = new[] { local, Path.Combine(local, "Offline"),
+            desktop.Length == 0 ? "" : Path.Combine(desktop, "Caja"), desktop,
+            Path.Combine(application, "Offline"), application };
+        var source = nested.SingleOrDefault() ??
+            legacy.FirstOrDefault(folder => folder.Length > 0 && File.Exists(Path.Combine(folder, "caja.db")));
         if (source == null) return true;
 
         // Use the mutex name from previous Caja releases to avoid importing
@@ -79,6 +88,45 @@ internal static class ProfileFolder
             return true;
         }
         finally { File.Delete(pending); }
+    }
+
+    internal static string[] FindNestedProfiles(string? documents, string destination)
+    {
+        if (documents == null || !Directory.Exists(documents)) return [];
+        var options = new EnumerationOptions
+        {
+            IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint | FileAttributes.Hidden | FileAttributes.System
+        };
+        string canonical = Path.GetFullPath(destination);
+        return Directory.EnumerateDirectories(documents, "*", options)
+            .Select(parent => Path.Combine(parent, "Caja"))
+            .Where(folder => !Path.GetFullPath(folder).Equals(canonical, StringComparison.OrdinalIgnoreCase))
+            .Where(IsCajaProfile).Take(2).ToArray();
+    }
+
+    static bool IsCajaProfile(string folder)
+    {
+        var database = Path.Combine(folder, "caja.db");
+        if (!File.Exists(database)) return false;
+        try
+        {
+            if ((File.GetAttributes(folder) & FileAttributes.ReparsePoint) != 0 ||
+                (File.GetAttributes(database) & FileAttributes.ReparsePoint) != 0) return false;
+            using var connection = Connection(database, SqliteOpenMode.ReadOnly);
+            connection.Open();
+            using var check = connection.CreateCommand();
+            check.CommandText = "PRAGMA user_version";
+            if (!Equals(check.ExecuteScalar(), 1L)) return false;
+            check.CommandText = """
+                SELECT (SELECT COUNT(*) FROM sqlite_schema WHERE type='table' AND name IN ('docs','changes')) = 2
+                   AND (SELECT COUNT(*) FROM pragma_table_info('docs') WHERE name IN ('bucket','id','body','expires','revision')) = 5
+                   AND (SELECT COUNT(*) FROM pragma_table_info('changes') WHERE name IN ('revision','bucket','id','deleted')) = 4
+                """;
+            return Equals(check.ExecuteScalar(), 1L);
+        }
+        catch (SqliteException) { return false; }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
     }
 
     static void ImportFile(string source, string destination)

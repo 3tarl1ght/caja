@@ -12,7 +12,7 @@ $manifest = @(
     'docs/previews/widgets.png', 'docs/previews/widgets-light.png', 'docs/previews/widgets-dark.png',
     'docs/previews/tasks.png', 'docs/previews/focus.png', 'docs/previews/schedule.png',
     'docs/previews/widget-library.png', 'docs/previews/daily.png', 'docs/previews/weekly.png',
-    'docs/previews/favorites.png', 'docs/previews/transfer.png', 'docs/previews/activity.png', 'docs/previews/focus-dark.png',
+    'docs/previews/favorites.png', 'docs/previews/transfer.png', 'docs/previews/activity.png', 'docs/previews/focus-dark.png', 'docs/previews/workbench-dark.png',
     'Directory.Build.props', 'build.ps1', 'export.ps1',
     'core/.gitignore', 'core/README.md', 'core/Cargo.toml', 'core/Cargo.lock',
     'core/build-windows.ps1', 'core/include/caja_core.h',

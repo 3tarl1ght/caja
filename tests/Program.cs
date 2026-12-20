@@ -1,4 +1,5 @@
 using Caja.Local;
+using Caja.Windows;
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.Versioning;
@@ -157,6 +158,40 @@ try
         Check(reopened.List<TodoItem>("tasks").Single() == (tasks[0] with { Done = true }),
               "Expected updated task after restart");
         Check(reopened.Get<TodoItem>("tasks", "b") is null, "Deleted task resurfaced");
+    });
+
+    Test("migrate-legacy-documents-profile", (path, clock) =>
+    {
+        var documents = Path.ChangeExtension(path, ".documents");
+        var old = Path.Combine(documents, "legacy-copy", "Caja");
+        var invalid = Path.Combine(documents, "unrelated", "Caja");
+        var destination = Directory.CreateDirectory(Path.Combine(documents, "Caja")).FullName;
+        var local = Path.ChangeExtension(path, ".local");
+        var portable = Path.ChangeExtension(path, ".portable");
+        Directory.CreateDirectory(invalid);
+        File.WriteAllText(Path.Combine(invalid, "caja.db"), "Unrelated file");
+        using (var source = new Workspace(Path.Combine(old, "caja.db"), clock))
+        {
+            source.Put("tasks", "a", tasks[0]);
+            Directory.CreateDirectory(Path.Combine(old, "Backups"));
+            source.Backup(Path.Combine(old, "Backups", "Caja-sample.db"));
+        }
+        File.WriteAllBytes(Path.Combine(old, "model.bin"), [8, 13, 21]);
+        Check(ProfileFolder.FindNestedProfiles(documents, destination).SequenceEqual([old]),
+            "Unrelated or destination directories were treated as legacy profiles");
+        Check(ProfileFolder.Migrate(destination, documents, local, "", portable), "Legacy profile did not migrate");
+        using var migrated = new Workspace(Path.Combine(destination, "caja.db"), clock);
+        Check(migrated.Get<TodoItem>("tasks", "a") == tasks[0] &&
+            File.ReadAllBytes(Path.Combine(destination, "model.bin")).SequenceEqual(new byte[] { 8, 13, 21 }) &&
+            File.Exists(Path.Combine(destination, "Backups", "Caja-sample.db")) &&
+            File.Exists(Path.Combine(old, "caja.db")), "Migration did not preserve data and the legacy profile");
+        migrated.Put("tasks", "a", tasks[0] with { Title = "已修改" });
+        Check(ProfileFolder.Migrate(destination, documents, local, "", portable) &&
+            migrated.Get<TodoItem>("tasks", "a")?.Title == "已修改", "A repeat migration overwrote an existing profile");
+
+        var duplicate = Path.Combine(documents, "second-copy", "Caja");
+        using (var copy = new Workspace(Path.Combine(duplicate, "caja.db"), clock)) { }
+        Check(ProfileFolder.FindNestedProfiles(documents, destination).Length == 2, "Migration did not detect competing profiles");
     });
 
     Test("atomic-write-rollback", (path, clock) =>
@@ -582,9 +617,8 @@ try
 }
 finally
 {
-    // Remove only files created in this invocation's unique test directory.
-    foreach (var file in root.EnumerateFiles()) file.Delete();
-    root.Delete();
+    // Remove this invocation's unique test directory and its fixture profiles.
+    root.Delete(recursive: true);
 }
 
 Console.WriteLine($"{passed} passed, {failed} failed.");
