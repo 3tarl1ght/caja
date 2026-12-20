@@ -32,20 +32,15 @@
 
 ### Windows 界面
 
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <a href="docs/workbench.png"><img src="docs/workbench.png" alt="Caja 浅色模式工作台，展示专注趋势、计划圆环与待办事项"></a><br>
-      <strong>浅色工作台</strong>
-    </td>
-    <td width="50%" align="center">
-      <a href="docs/previews/workbench-dark.png"><img src="docs/previews/workbench-dark.png" alt="Caja 深色模式工作台，展示专注趋势、计划圆环与待办事项"></a><br>
-      <strong>深色工作台</strong>
-    </td>
-  </tr>
-</table>
+#### 浅色工作台
 
-以上为 Windows 版演示数据。桌面贴纸使用示例壁纸，点击图片可查看原图。
+![Caja 浅色模式工作台，展示专注趋势、计划圆环与待办事项](docs/workbench.png)
+
+#### 深色工作台
+
+![Caja 深色模式工作台，展示专注趋势、计划圆环与待办事项](docs/previews/workbench-dark.png)
+
+工作台截图使用演示数据，桌面贴纸截图使用示例壁纸。
 
 ## 从源码构建
 
