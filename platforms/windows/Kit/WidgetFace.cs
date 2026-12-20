@@ -53,7 +53,10 @@ internal sealed partial class WidgetWindow
         };
         AutomationProperties.SetName(button, name);
         button.Click += (_, _) => invoke();
-        ControlGlass.Attach(button, atRest: Spec.Timer);
+        if (!Spec.Timer && Spec.Fold == "")
+            button.Style = (Style)Application.Current.Resources["WidgetTaskAction"];
+        else
+            ControlGlass.Attach(button, atRest: Spec.Timer);
         return button;
     }
 

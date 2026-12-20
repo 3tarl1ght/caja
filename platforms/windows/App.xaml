@@ -75,6 +75,45 @@
             </Setter>
         </Style>
         <Style TargetType="Button" BasedOn="{StaticResource CajaAction}"/>
+        <!-- The widget already supplies the backdrop. Tint only the hit area, never the label. -->
+        <Style x:Key="WidgetTaskAction" TargetType="Button" BasedOn="{StaticResource CajaAction}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root" Background="Transparent">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal"/>
+                                    <VisualState x:Name="PointerOver"><VisualState.Setters>
+                                        <Setter Target="Tint.Opacity" Value=".055"/>
+                                    </VisualState.Setters></VisualState>
+                                    <VisualState x:Name="Pressed"><VisualState.Setters>
+                                        <Setter Target="Tint.Opacity" Value=".11"/>
+                                    </VisualState.Setters></VisualState>
+                                    <VisualState x:Name="Disabled"><VisualState.Setters>
+                                        <Setter Target="Root.Opacity" Value=".44"/>
+                                    </VisualState.Setters></VisualState>
+                                </VisualStateGroup>
+                                <VisualStateGroup x:Name="FocusStates">
+                                    <VisualState x:Name="Focused"><VisualState.Setters>
+                                        <Setter Target="KeyCue.Opacity" Value=".8"/>
+                                    </VisualState.Setters></VisualState>
+                                    <VisualState x:Name="PointerFocused"/>
+                                    <VisualState x:Name="Unfocused"/>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <Border x:Name="Tint" Background="{TemplateBinding Foreground}"
+                                CornerRadius="{TemplateBinding CornerRadius}" Opacity="0"/>
+                            <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                            <Border x:Name="KeyCue" IsHitTestVisible="False" CornerRadius="{TemplateBinding CornerRadius}"
+                                BorderBrush="{TemplateBinding Foreground}" BorderThickness="1.5" Opacity="0"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style TargetType="CheckBox">
             <Setter Property="FocusVisualPrimaryBrush" Value="#777778"/>
             <Setter Property="FocusVisualSecondaryBrush" Value="Transparent"/>
