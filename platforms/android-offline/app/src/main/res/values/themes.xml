@@ -1,8 +1,0 @@
-<resources>
-    <style name="CajaTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowSplashScreenBackground">@color/launch_canvas</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/caja_launch</item>
-        <item name="android:windowSplashScreenAnimationDuration">460</item>
-        <item name="android:windowBackground">@color/launch_canvas</item>
-    </style>
-</resources>

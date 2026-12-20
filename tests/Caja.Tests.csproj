@@ -1,5 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework></PropertyGroup>
- <ItemGroup><ProjectReference Include="../src/Caja.Local.csproj"/><Content Include="../core/artifacts/win-x64/caja_core.dll" Link="caja_core.dll" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>
- <ItemGroup><Compile Include="../platforms/windows/ProfileFolder.cs" Link="ProfileFolder.cs"/></ItemGroup>
-</Project>
