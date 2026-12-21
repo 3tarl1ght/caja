@@ -7,12 +7,12 @@
 
 ## 下载与安装
 
-Windows 和 Android 都可以免费离线使用。[查看 0.5.4 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.4)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.5.4/SHA256SUMS.txt)
+Windows 和 Android 都可以免费离线使用。[查看 0.5.6 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.6)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.5.6/SHA256SUMS.txt)
 
-| 下载 Caja 0.5.4 | 安装与升级 |
+| 下载 Caja 0.5.6 | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.5.4/Caja-0.5.4-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
-| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.5.4/Caja-0.5.4-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
+| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.5.6/Caja-0.5.6-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
+| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.5.6/Caja-0.5.6-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
 
 ## AI 功能
 
@@ -74,7 +74,15 @@ Windows 和 Android 都可以免费离线使用。[查看 0.5.4 更新](https://
 
 </details>
 
-## [0.5.4 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.4)
+## [0.5.6 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.6)
+
+（1）**切换布局密度。** 在 Android「更多 → 外观」或 Windows「设置 → 外观」切换「默认」和「紧凑」。紧凑布局收拢按钮、卡片和列表间距。
+
+（2）**调整报告菜单和汇总来源。** 下拉菜单展开时，背景卡片轻微虚化。「填写月报」等入口移到「汇总来源」标题右侧。
+
+（3）**在应用内检测更新。** 打开 Android「更多」或 Windows「设置」中的「检测更新」。有对应平台的云端安装包时即可下载安装。Windows 0.5.6 可从上方下载表获取。
+
+## 报告记录
 
 （1）**汇总前核对来源。** 点「AI 汇总」查看来源日期和已选篇数，展开原文，取消勾选不需要的记录。确认后只发送选中的内容。
 
