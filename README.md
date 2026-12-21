@@ -7,12 +7,20 @@
 
 ## 下载与安装
 
-在 [最新 Release 的 Assets](https://github.com/3tarl1ght/caja/releases/latest) 中按设备下载。每个版本提供独立的安装文件和 SHA256SUMS.txt 校验清单。
+在 [最新 Release 的 Assets](https://github.com/3tarl1ght/caja/releases/latest) 中按设备下载。Windows 和 Android 分别提供独立文件，校验值见 `SHA256SUMS.txt`。两端都支持免登录离线使用。
 
 | 系统 | 安装方式 |
 | --- | --- |
 | Windows 11 x64 | 升级前请备份资料，从系统托盘退出旧版。将 Windows ZIP 完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
 | Android 12 及以上 | 下载 Android APK，直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
+
+## [0.4.5 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.4.5)
+
+（1）Windows 统一发布 Kotlin Compose Desktop 版。托盘菜单跟随应用的浅色或深色主题，修复中文显示为方框的问题。右键点击托盘图标，可打开 Caja、新建待办、管理桌面组件或退出。
+
+（2）两端的倒计时都能从中国节假日和西方节日中批量添加。可逐个勾选，也可全选当前分组。选择单个节日时可以调整日期和时间。
+
+（3）更新浅色模式下的 Caja 标志、专注计时环和空白页插图。Android 的日报和周报会显示选中的日期或周范围，保存提示使用系统 Toast。
 
 ## AI 拆分待办
 
@@ -47,6 +55,8 @@ Windows 和 Android 各提供一个安装文件。打开即可免费离线使用
 </p>
 
 ## Windows
+
+从旧版升级时，请先备份并从托盘完全退出旧客户端。新版沿用原有资料目录，解压后直接打开 `Caja Desktop.exe` 即可。请勿将两个版本解压到同一个目录。
 
 Windows 工作台把专注趋势、当天的专注计划和待办放在一起。新建资料空间默认使用安卓液态玻璃和中性灰背景。在「设置 → 外观」中可切换 COUI 或其他背景，点击「调节材质」可实时预览并保存参数。升级会保留已保存的外观设置。
 
