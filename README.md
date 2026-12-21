@@ -2,17 +2,17 @@
   <img src="images/caja.png" width="84" alt="Caja">
   <h1>Caja</h1>
   <p>用 AI 整理待办，把任务排进日历，在电脑和手机上接着做。</p>
-  <p><a href="https://github.com/3tarl1ght/caja/releases/latest">下载最新版</a>　<a href="#ai-功能">AI 功能</a>　<a href="#多设备同步">多设备同步</a>　<a href="#移动端全比例适配">移动端全比例适配</a>　<a href="https://github.com/3tarl1ght/caja/issues">反馈问题</a></p>
+  <p><a href="https://github.com/3tarl1ght/caja/releases/latest">下载最新版</a>　<a href="https://gitee.com/xushengqing1/caja">Gitee 镜像</a>　<a href="#ai-功能">AI 功能</a>　<a href="#多设备同步">多设备同步</a>　<a href="#移动端全比例适配">移动端全比例适配</a>　<a href="https://github.com/3tarl1ght/caja/issues">反馈问题</a></p>
 </div>
 
 ## 下载与安装
 
-Windows 和 Android 都可以免费离线使用。[查看 0.5.6 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.6)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.5.6/SHA256SUMS.txt)
+Windows 和 Android 都可以免费离线使用。[查看 0.5.7 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.7)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.5.7/SHA256SUMS.txt)
 
-| 下载 Caja 0.5.6 | 安装与升级 |
+| 下载 Caja 0.5.7 | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.5.6/Caja-0.5.6-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
-| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.5.6/Caja-0.5.6-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
+| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.5.7/Caja-0.5.7-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
+| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.5.7/Caja-0.5.7-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
 
 ## AI 功能
 
@@ -74,13 +74,13 @@ Windows 和 Android 都可以免费离线使用。[查看 0.5.6 更新](https://
 
 </details>
 
-## [0.5.6 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.6)
+## [0.5.7 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.7)
 
-（1）**切换布局密度。** 在 Android「更多 → 外观」或 Windows「设置 → 外观」切换「默认」和「紧凑」。紧凑布局收拢按钮、卡片和列表间距。
+（1）**直接从 Gitee 下载安装包。** Android「更多」和 Windows「设置」中的「检测更新」从 Caja 查询最新版本，然后从 Gitee 下载。Windows 分卷由 Caja 自动合并并校验。
 
-（2）**调整报告菜单和汇总来源。** 下拉菜单展开时，背景卡片轻微虚化。「填写月报」等入口移到「汇总来源」标题右侧。
+（2）**首次切换请手动覆盖升级。** 0.5.5 和 0.5.6 的用户请从上方下载表安装 0.5.7。安装完成后，后续更新可在应用内完成。
 
-（3）**在应用内检测更新。** 打开 Android「更多」或 Windows「设置」中的「检测更新」。有对应平台的云端安装包时即可下载安装。Windows 0.5.6 可从上方下载表获取。
+（3）**报告和布局。** 在「外观」中可切换默认或紧凑布局。报告类型菜单展开时，背景卡片轻微虚化，填写上一级报告的入口位于「汇总来源」标题右侧。
 
 ## 报告记录
 
