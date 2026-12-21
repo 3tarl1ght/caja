@@ -7,12 +7,12 @@
 
 ## 下载与安装
 
-Windows 和 Android 都可以免费离线使用。[查看 0.5.3 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.3)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.5.3/SHA256SUMS.txt)
+Windows 和 Android 都可以免费离线使用。[查看 0.5.4 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.4)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.5.4/SHA256SUMS.txt)
 
-| 下载 Caja 0.5.3 | 安装与升级 |
+| 下载 Caja 0.5.4 | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.5.3/Caja-0.5.3-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
-| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.5.3/Caja-0.5.3-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
+| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.5.4/Caja-0.5.4-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
+| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.5.4/Caja-0.5.4-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
 
 ## AI 功能
 
@@ -26,7 +26,7 @@ Windows 和 Android 都可以免费离线使用。[查看 0.5.3 更新](https://
 
 （2）**决定待定事项的去向。** 可以一起放进「其他」。已有就复用，没有则在确认时创建。也可以当场新建分类并把待办放进去。
 
-（3）**从日报到年终总结。** 在日报编辑区点「AI 整理」，把零散记录整理成可修改的草稿。周报、月报、季度总结和年终总结都支持「自动生成」和「AI 汇总」。前者在本机按时间编排，后者按项目合并进度并保留明确的未完成事项。五种报告均可导出 TXT、CSV 和 PDF，Android 导出后可直接分享。
+（3）**从日报到年终总结。** 五种报告都能手写，点「AI 整理」只处理当前正文。周报、月报、季度总结和年终总结还可从已有记录生成。选「按日期拼接」在本机保留原文。选「AI 汇总」先按日期勾选来源，确认后由 AI 按项目归纳进展。五种报告均可导出 TXT、CSV 和 PDF，Android 导出后可直接分享。
 
 **云端 AI 目前免费。** 登录 Caja 后，任务一经云端接收，就可以切换页面或收起应用。Windows 在托盘运行时会提醒，Android 支持系统通知。请在 24 小时内回到提交任务的设备，用原账号核对并保存结果。
 
@@ -74,19 +74,19 @@ Windows 和 Android 都可以免费离线使用。[查看 0.5.3 更新](https://
 
 </details>
 
-## [0.5.3 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.3)
+## [0.5.4 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.4)
 
-打开「报告记录」，选择日报、周报、月报、季度总结或年终总结。Android 点左侧的报告名称展开菜单，Windows 直接点上方标签。
+（1）**汇总前核对来源。** 点「AI 汇总」查看来源日期和已选篇数，展开原文，取消勾选不需要的记录。确认后只发送选中的内容。
 
-（1）**找回之前写的报告。** 点「今天」打开日历，圆点标出已保存日报的日期。点「本周」查看每周的起止日期和保存状态。左右滑动切换月份，也可以点年月直接跳转。每周从周一到周日，跨月周按周日归属。
+（2）**手写后整理正文。** 日报、周报、月报、季度总结和年终总结都能直接写。点「AI 整理」只处理当前正文。需要保留原文时，选「按日期拼接」在本机按时间排列，无需调用 AI。
 
-（2）**从日报整理到年终总结。** 周报汇总日报，月报默认汇总周日落在当月的周报。季度和年终总结均可直接汇总月报。可以手写、在本机自动生成，或确认来源后使用「AI 汇总」。保存会创建新版本，保留原始记录。
+（3）**统一选择器样式。** Android 的报告类型与周期按钮共用字号和字重。Windows 下拉菜单和两端周期选择器使用中性选中材质，适配液态玻璃与 COUI 的深浅色外观。
 
-（3）**按需隐藏季度总结。** Android 在「更多 → 外观 → 报告设置」，Windows 在「设置 → 报告设置」取消勾选「显示季度总结」。隐藏不会删除已有报告，年终总结始终保留。
+点「今天」按日历圆点找回日报。点「本周」查看周次、起止日期和保存状态。跨月周按周日归属。可在「报告设置」隐藏季度总结，已有报告保留，年终总结仍可直接汇总月报。
 
 <p align="center">
   <img src="images/android-report-types.png" width="30%" alt="下拉菜单切换五种报告">
-  <img src="images/android-weekly.png" width="30%" alt="周报的手写、自动生成与 AI 汇总">
+  <img src="images/android-weekly.png" width="30%" alt="周报的手写、按日期拼接与 AI 汇总">
   <img src="images/android-report.png" width="30%" alt="日报的 AI 整理和保存">
 </p>
 <p align="center">
