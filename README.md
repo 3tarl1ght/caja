@@ -7,12 +7,12 @@
 
 ## 下载与安装
 
-Windows 和 Android 都可以免费离线使用。[查看 0.5.2 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.2)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.5.2/SHA256SUMS.txt)
+Windows 和 Android 都可以免费离线使用。[查看 0.5.3 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.3)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.5.3/SHA256SUMS.txt)
 
-| 下载 Caja 0.5.2 | 安装与升级 |
+| 下载 Caja 0.5.3 | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.5.2/Caja-0.5.2-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
-| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.5.2/Caja-0.5.2-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
+| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.5.3/Caja-0.5.3-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
+| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.5.3/Caja-0.5.3-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
 
 ## AI 功能
 
@@ -26,7 +26,7 @@ Windows 和 Android 都可以免费离线使用。[查看 0.5.2 更新](https://
 
 （2）**决定待定事项的去向。** 可以一起放进「其他」。已有就复用，没有则在确认时创建。也可以当场新建分类并把待办放进去。
 
-（3）**整理日报和周报。** 在日报编辑区点「AI 整理」，把零散记录整理成可修改的草稿。切换到「周报」，可按日期自动生成周报，也可使用「AI 汇总」按项目梳理进度。Windows 还能整理月报和年终总结。两端均可导出 TXT、CSV 和 PDF 格式的日报、周报，Android 导出后可直接分享。
+（3）**从日报到年终总结。** 在日报编辑区点「AI 整理」，把零散记录整理成可修改的草稿。周报、月报、季度总结和年终总结都支持「自动生成」和「AI 汇总」。前者在本机按时间编排，后者按项目合并进度并保留明确的未完成事项。五种报告均可导出 TXT、CSV 和 PDF，Android 导出后可直接分享。
 
 **云端 AI 目前免费。** 登录 Caja 后，任务一经云端接收，就可以切换页面或收起应用。Windows 在托盘运行时会提醒，Android 支持系统通知。请在 24 小时内回到提交任务的设备，用原账号核对并保存结果。
 
@@ -51,8 +51,8 @@ Windows 和 Android 都可以免费离线使用。[查看 0.5.2 更新](https://
 
 | 同步范围 | 包含内容 |
 | --- | --- |
-| Windows 与 Android 互通 | 待办及完成状态、分类、日历排期、倒计时、日报正文、周报版本及来源快照、文本收藏 |
-| 同平台设备之间 | Windows 的专注计划、工作记录和其他报告。Android 的专注统计 |
+| Windows 与 Android 互通 | 待办及完成状态、分类、日历排期、倒计时、日报正文、周报、月报、季度总结、年终总结及来源快照、文本收藏 |
+| 同平台设备之间 | Windows 的专注计划、工作记录和日报归档版本。Android 的专注统计 |
 | 留在本机 | 临时中转、外观设置、自定义 API 密钥、待复核 AI 任务的本机记录 |
 
 **首次同步前，请先将所有设备更新到 0.5.0 或更高版本。** 首次设置默认选中端到端加密，保存恢复密钥并确认后生效。新设备使用恢复密钥解锁。选择稍后设置会暂停同步。换设备前建议点「立即同步」并核对状态。
@@ -74,16 +74,26 @@ Windows 和 Android 都可以免费离线使用。[查看 0.5.2 更新](https://
 
 </details>
 
-## [0.5.2 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.2)
+## [0.5.3 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.3)
 
-在 Windows 和 Android 打开「周报记录 → 周报」，点「自动生成」可在本机按日期编排日报。点「AI 汇总」并确认后，AI 会按项目合并重复事项，整理进度和待办。核对后保存为新版本，原始日报保持不变。
+打开「报告记录」，选择日报、周报、月报、季度总结或年终总结。Android 点左侧的报告名称展开菜单，Windows 直接点上方标签。
+
+（1）**找回之前写的报告。** 点「今天」打开日历，圆点标出已保存日报的日期。点「本周」查看每周的起止日期和保存状态。左右滑动切换月份，也可以点年月直接跳转。每周从周一到周日，跨月周按周日归属。
+
+（2）**从日报整理到年终总结。** 周报汇总日报，月报默认汇总周日落在当月的周报。季度和年终总结均可直接汇总月报。可以手写、在本机自动生成，或确认来源后使用「AI 汇总」。保存会创建新版本，保留原始记录。
+
+（3）**按需隐藏季度总结。** Android 在「更多 → 外观 → 报告设置」，Windows 在「设置 → 报告设置」取消勾选「显示季度总结」。隐藏不会删除已有报告，年终总结始终保留。
 
 <p align="center">
-  <img src="images/android-report.png" width="35%" alt="日报编辑区的 AI 整理与保存日报按钮">
-  <img src="images/android-weekly.png" width="35%" alt="周报汇总区的自动生成与 AI 汇总按钮">
+  <img src="images/android-report-types.png" width="30%" alt="下拉菜单切换五种报告">
+  <img src="images/android-weekly.png" width="30%" alt="周报的手写、自动生成与 AI 汇总">
+  <img src="images/android-report.png" width="30%" alt="日报的 AI 整理和保存">
 </p>
-
-已有有效会话时，重新打开 Caja 会自动验证并进入账号空间。临时断网时可重试或离线使用。Android 的深浅色桌面图标改用自适应图标，改善部分桌面额外添加白色外框的问题。
+<p align="center">
+  <img src="images/android-report-days.png" width="30%" alt="圆点标记已有日报的日期">
+  <img src="images/android-report-weeks.png" width="30%" alt="按月查看周次和已保存的周报">
+  <img src="images/android-report-quarter.png" width="30%" alt="深色 COUI 季度选择器">
+</p>
 
 ## Android
 
@@ -107,7 +117,7 @@ Windows 工作台把专注趋势、当天的专注计划和待办放在一起。
   <img src="images/windows-home.png" width="96%" alt="Windows 浅色工作台的专注趋势、时间分配与待办">
 </p>
 
-从侧栏进入「日历计划」，把待安排事项拖到时间轴。周视图将全天事项放在上方，按时段排列其他任务。在日历里勾选完成，待办列表也会同步更新。「周报记录」可以按日整理工作内容，汇总专注时间。
+从侧栏进入「日历计划」，把待安排事项拖到时间轴。周视图将全天事项放在上方，按时段排列其他任务。在日历里勾选完成，待办列表也会同步更新。「报告记录」可以按日整理工作内容，汇总专注时间。
 
 <p align="center">
   <img src="images/windows-dark.png" width="96%" alt="Windows 深色模式下的日历周视图与全天事项">
