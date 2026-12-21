@@ -2,7 +2,7 @@
   <img src="images/caja.png" width="84" alt="Caja">
   <h1>Caja</h1>
   <p>用 AI 整理待办，把任务排进日历，在电脑和手机上接着做。</p>
-  <p><a href="https://github.com/3tarl1ght/caja/releases/latest">下载最新版</a>　<a href="#ai-功能">AI 功能</a>　<a href="#多设备同步">多设备同步</a>　<a href="https://github.com/3tarl1ght/caja/releases">版本记录</a>　<a href="https://github.com/3tarl1ght/caja/issues">反馈问题</a>　<a href="#移动端多比例适配">移动端多比例适配</a></p>
+  <p><a href="https://github.com/3tarl1ght/caja/releases/latest">下载最新版</a>　<a href="#ai-功能">AI 功能</a>　<a href="#多设备同步">多设备同步</a>　<a href="#移动端全比例适配">移动端全比例适配</a>　<a href="https://github.com/3tarl1ght/caja/releases">版本记录</a>　<a href="https://github.com/3tarl1ght/caja/issues">反馈问题</a></p>
 </div>
 
 ## 下载与安装
@@ -118,13 +118,13 @@ Windows 工作台把专注趋势、当天的专注计划和待办放在一起。
 
 特别感谢 [@TendernessGreed](https://github.com/TendernessGreed) 为 Caja 提供 UI 设计、动效和开发指导，参与测试并提出改进建议。
 
-## 移动端多比例适配
+## 移动端全比例适配
 
-下图以 Android 为例，展示同一套功能在不同窗口比例下的布局。
+从手机竖屏到横屏，再到折叠屏内屏和平板，Caja 会根据窗口的可用空间调整导航和内容布局。点击配图可放大查看。
 
 **手机横屏**
 
-把手机转到横屏，导航会移到屏幕短边。新建待办时，左侧写标题和备注，右侧设置分类、日期、时段和重要性。键盘弹出后，输入区会自动扩展，保存按钮仍在手边。
+把手机转到横屏，导航会移到屏幕短边。新建待办时，可在顶部切换「手动填写」和「AI 录入」。手动填写时，左侧写标题和备注，右侧选分类、日期和时段，点右上角的星标即可标为重要。
 
 <p align="center">
   <img src="images/android-landscape.png" width="92%" alt="手机横屏新建待办，输入区和选项同时可见">
@@ -137,8 +137,8 @@ Windows 工作台把专注趋势、当天的专注计划和待办放在一起。
 平板竖屏保留底部悬浮导航。宽屏横向窗口使用带文字的侧栏，工作台可以同时查看今日待办、日程和专注趋势。
 
 <p align="center">
-  <img src="images/android-square.png" width="36%" alt="接近方形的内屏工作台">
-  <img src="images/android-tablet.png" width="59%" alt="平板横屏工作台与常用功能侧栏">
+  <img src="images/android-square.png" width="37%" alt="折叠屏展开后的近方形工作台">
+  <img src="images/android-tablet.png" width="58%" alt="平板横屏工作台与常用功能侧栏">
 </p>
 
 在「更多 → 外观 → 屏幕方向」选择跟随系统、锁定竖屏或锁定横屏。布局按窗口实际可用空间调整。横竖屏滚动时，经过顶部的内容逐渐模糊，标题和操作按钮保持清晰。
