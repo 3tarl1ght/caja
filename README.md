@@ -7,12 +7,12 @@
 
 ## 下载与安装
 
-Windows 和 Android 都可以免费离线使用。[查看 0.5.0 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.0)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.5.0/SHA256SUMS.txt)
+Windows 和 Android 都可以免费离线使用。[查看 0.5.1 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.1)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.5.1/SHA256SUMS.txt)
 
-| 下载 Caja 0.5.0 | 安装与升级 |
+| 下载 Caja 0.5.1 | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.5.0/Caja-0.5.0-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
-| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.5.0/Caja-0.5.0-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
+| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.5.1/Caja-0.5.1-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
+| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.5.1/Caja-0.5.1-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
 
 ## AI 功能
 
@@ -55,7 +55,7 @@ Windows 和 Android 都可以免费离线使用。[查看 0.5.0 更新](https://
 | 同平台设备之间 | Windows 的专注计划、工作记录和归档报告。Android 的专注统计 |
 | 留在本机 | 临时中转、外观设置、自定义 API 密钥、待复核 AI 任务的本机记录 |
 
-**首次同步前，请先将所有设备更新到 0.5.0。** 首次设置默认选中端到端加密，保存恢复密钥并确认后生效。新设备使用恢复密钥解锁。选择稍后设置会暂停同步。换设备前建议点「立即同步」并核对状态。
+**首次同步前，请先将所有设备更新到 0.5.0 或更高版本。** 首次设置默认选中端到端加密，保存恢复密钥并确认后生效。新设备使用恢复密钥解锁。选择稍后设置会暂停同步。换设备前建议点「立即同步」并核对状态。
 
 个人云空间当前优惠价为 **9.9 元 / 365 天**。登录不会自动上传离线资料。如需合并，可主动选择「导入离线资料」，原离线资料保留。
 
@@ -74,9 +74,9 @@ Windows 和 Android 都可以免费离线使用。[查看 0.5.0 更新](https://
 
 </details>
 
-## [0.5.0 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.0)
+## [0.5.1 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.5.1)
 
-本版新增云端 AI 任务和完成提醒，支持按个人习惯录入、批量分类、整理日报和导出报告。个人云空间支持端到端加密。两端均可在外观设置中独立选择浅色或深色桌面图标。
+日报编辑区右下角依次为「AI 整理」和「保存日报」。点日报或周报标题旁的导出按钮，再选 TXT、CSV 或 PDF。Android 的待办、日历和倒计时换用新版日期选择器，可以滑动切月，点年月标题跳转，横屏时分栏显示。
 
 ## Android
 
@@ -114,10 +114,6 @@ Windows 工作台把专注趋势、当天的专注计划和待办放在一起。
 
 官方程序限个人非商业使用。许可及第三方声明随客户端提供。
 
-## 特别鸣谢
-
-特别感谢 [@TendernessGreed](https://github.com/TendernessGreed) 为 Caja 提供 UI 设计、动效和开发指导，参与测试并提出改进建议。
-
 ## 移动端全比例适配
 
 从手机竖屏到横屏，再到折叠屏内屏和平板，Caja 会根据窗口的可用空间调整导航和内容布局。点击配图可放大查看。
@@ -142,3 +138,7 @@ Windows 工作台把专注趋势、当天的专注计划和待办放在一起。
 </p>
 
 在「更多 → 外观 → 屏幕方向」选择跟随系统、锁定竖屏或锁定横屏。布局按窗口实际可用空间调整。横竖屏滚动时，经过顶部的内容逐渐模糊，标题和操作按钮保持清晰。
+
+## 特别鸣谢
+
+特别感谢 [@TendernessGreed](https://github.com/TendernessGreed) 为 Caja 提供 UI 设计、动效和开发指导，参与测试并提出改进建议。
