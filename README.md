@@ -7,29 +7,27 @@
 
 ## 下载与安装
 
-Windows 和 Android 都可以免费离线使用。[查看 0.6.1 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.6.1)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.6.1/SHA256SUMS.txt)
+Windows 和 Android 都可以免费离线使用。[查看 0.6.2 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.6.2)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.6.2/SHA256SUMS.txt)
 
-| 下载 Caja 0.6.1 | 安装与升级 |
+| 下载 Caja 0.6.2 | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.6.1/Caja-0.6.1-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
-| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.6.1/Caja-0.6.1-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.6.1/Caja-0.6.1-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`。 |
+| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.6.2/Caja-0.6.2-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
+| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.6.2/Caja-0.6.2-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.6.2/Caja-0.6.2-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
 
-## [0.6.1 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.6.1)
+## [0.6.2 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.6.2)
 
-（1）**外观和壁纸。** 首次打开默认使用深色，已有明暗偏好保留。右上角可直接切换明暗，左上角默认显示页面标题。进入「外观」可切换 Caja 标志、选择本机壁纸，预览并调整液态玻璃效果。
+（1）**状态栏显示倒计时。** 在 Android「个人设置 → 通知管理」开启专注计时或待办提醒及对应的实时计时。专注时段优先，有起止时间的待办会在开始后倒计时。支持实时动态的系统可在状态栏显示剩余时间，其他设备使用普通计时通知。
 
-（2）**Android 桌面图标。** 默认使用深色图标，保留手动选过的浅色或深色。图标可以在「更多 → 个人设置 → 外观」单独切换。
+（2）**壁纸保留原色。** Android 自定义壁纸默认取消全屏遮罩，在外观里可单独调整遮罩强度。启动动画随浅色和深色主题切换。
 
-（3）**滑动选择更直接。** Android 使用 COUI 风格时，手指滑入另一项，待办列表和日历视图立即跟着切换。修复快速滑动后在边缘松手丢失选择的问题。
+（3）**更新过程更清楚。** Android 和 Windows 将检测更新、更新日志和下载进度分成独立页面。离开页面后下载继续，校验通过后再确认安装。
 
-（4）**报告菜单。** Android 的 COUI 菜单在按钮旁展开，背景页面保持清晰。日报、周报和月报直接选择。手机上展开「总结」选择季度总结或年终总结。隐藏季度总结后，年终总结直接可选。
-
-（5）**工作台和设置。** 调整小组件比例、空状态和缩放后的自动补位，完善添加组件和新建待办的开合动画。Android 的底栏和报告设置移至「个人设置 → 功能管理」，AI 任务与 AI 设置集中在「AI 入口」。
+（4）**离线查阅历史。** 在检测更新页可展开各版记录。客户端发现新版本后，还会读取该平台的签名更新日志。
 
 共享分类和新版云端日程解析依赖配套服务，本次客户端发布暂未开放这两项云端能力。手动设置重复和提醒可以离线使用。
 
