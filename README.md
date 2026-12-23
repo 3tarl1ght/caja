@@ -7,29 +7,29 @@
 
 ## 下载与安装
 
-Windows 和 Android 都可以免费离线使用。[查看 0.6.0 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.6.0)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.6.0/SHA256SUMS.txt)
+Windows 和 Android 都可以免费离线使用。[查看 0.6.1 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.6.1)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.6.1/SHA256SUMS.txt)
 
-| 下载 Caja 0.6.0 | 安装与升级 |
+| 下载 Caja 0.6.1 | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.6.0/Caja-0.6.0-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
-| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.6.0/Caja-0.6.0-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.6.0/Caja-0.6.0-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`。 |
+| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.6.1/Caja-0.6.1-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
+| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.6.1/Caja-0.6.1-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.6.1/Caja-0.6.1-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`。 |
 
-**升级前先备份。** 请把同一账号下的设备都升级到 0.6.0，再设置重复和提醒。用旧版编辑并同步同一条待办，可能清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
+**升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
 
-## [0.6.0 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.6.0)
+## [0.6.1 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.6.1)
 
-（1）**工作台按自己的习惯排。** 从 16 类组件中选择常用内容。手机上长按卡片，拖动底角调整尺寸，放大时下方卡片会让位。拖动卡片换位置，确认布局后保存。Windows 和 Web 也可以添加、移动和调整组件。移除组件会保留原始记录。
+（1）**外观和壁纸。** 首次打开默认使用深色，已有明暗偏好保留。右上角可直接切换明暗，左上角默认显示页面标题。进入「外观」可切换 Caja 标志、选择本机壁纸，预览并调整液态玻璃效果。
 
-（2）**AI 录入先核对，再创建。** 比如输入「每周三上午九点提醒我复盘项目」。在草稿里核对日期、时段、分类、重复和提醒，逐条改写或删减。缺少提醒时间时可以补选或关闭提醒。只把确认过的内容写入 Caja。
+（2）**Android 桌面图标。** 默认使用深色图标，保留手动选过的浅色或深色。图标可以在「更多 → 个人设置 → 外观」单独切换。
 
-（3）**重复日程可以只改一次。** 支持每天、工作日、每周、每月、每年重复。临时改期或勾选当天的安排，保留以后的计划。在通知管理中分项开关提醒。计划显示在 Caja 日历内，不会写入系统日历。
+（3）**滑动选择更直接。** Android 使用 COUI 风格时，手指滑入另一项，待办列表和日历视图立即跟着切换。修复快速滑动后在边缘松手丢失选择的问题。
 
-（4）**手机导航更简洁。** 工作台留出编辑入口，待办右上角提供 AI 录入和 AI 分类。自定义底栏后，「更多」会隐藏重复入口。深浅色和底栏放在外观设置里。报告类型改用下拉菜单，正文统一点「保存」。
+（4）**报告菜单。** Android 的 COUI 菜单在按钮旁展开，背景页面保持清晰。日报、周报和月报直接选择。手机上展开「总结」选择季度总结或年终总结。隐藏季度总结后，年终总结直接可选。
 
-（5）**重要日期接替倒计时。** 原来的日期记录全部保留。把组件放到工作台，就能查看下一个纪念日或截止日还剩几天。
+（5）**工作台和设置。** 调整小组件比例、空状态和缩放后的自动补位，完善添加组件和新建待办的开合动画。Android 的底栏和报告设置移至「个人设置 → 功能管理」，AI 任务与 AI 设置集中在「AI 入口」。
 
 共享分类和新版云端日程解析依赖配套服务，本次客户端发布暂未开放这两项云端能力。手动设置重复和提醒可以离线使用。
 
@@ -60,9 +60,9 @@ Android 和 Windows 在「检测更新」里从 Gitee 下载安装包，Windows 
 <details>
 <summary>如何开启 AI、自选模型，哪些资料会发给模型？</summary>
 
-（1）在 Windows「设置 → AI 服务」或 Android「更多 → AI 菜单 → AI 设置」选择服务。两种方式都需先勾选 AI 数据安全条款。云端 AI 计划每月 5 元，与个人云空间订阅分开，目前不会自动扣费。
+（1）在 Windows「AI 入口 → AI 设置」或 Android「更多 → AI 入口 → AI 设置」选择服务。两种方式都需先勾选 AI 数据安全条款。云端 AI 计划每月 5 元，与个人云空间订阅分开，目前不会自动扣费。
 
-（2）使用自定义 API 时，本机直接请求你选择的服务商，费用由服务商决定。处理期间需要保持应用在前台并留在当前页面。切换到云端 AI 后，Windows 完全退出也可在下次启动时取回有效期内的结果。Android 可在「更多 → AI 菜单 → AI 任务」查看，后台调度和通知权限可能影响提醒时间。
+（2）使用自定义 API 时，本机直接请求你选择的服务商，费用由服务商决定。处理期间需要保持应用在前台并留在当前页面。切换到云端 AI 后，Windows 完全退出也可在下次启动时取回有效期内的结果。Android 可在「更多 → AI 入口 → AI 任务」查看，后台调度和通知权限可能影响提醒时间。
 
 （3）AI 录入发送输入文字和本机日历信息，归类习惯在本机匹配。AI 分类每次向模型发送最多 12 条待办的标题、当前分类编号和候选分类路径，不发送备注。整理报告会发送所选资料和相关日期。
 
@@ -109,10 +109,10 @@ Android 和 Windows 在「检测更新」里从 Gitee 下载安装包，Windows 
 
 （3）**统一选择器样式。** Android 的报告类型与周期按钮共用字号和字重。Windows 下拉菜单和两端周期选择器使用中性选中材质，适配液态玻璃与 COUI 的深浅色外观。
 
-点「今天」按日历圆点找回日报。点「本周」查看周次、起止日期和保存状态。跨月周按周日归属。可在「报告设置」隐藏季度总结，已有报告保留，年终总结仍可直接汇总月报。
+点「今天」按日历圆点找回日报。点「本周」查看周次、起止日期和保存状态。跨月周按周日归属。可在「功能管理」中隐藏季度总结，已有报告保留，年终总结仍可直接汇总月报。
 
 <p align="center">
-  <img src="images/android-report-types.png" width="30%" alt="下拉菜单切换五种报告">
+  <img src="images/android-report-types.png" width="30%" alt="通过 COUI 菜单选择报告类型">
   <img src="images/android-weekly.png" width="30%" alt="周报来源、按日期拼接与版本切换">
   <img src="images/android-report.png" width="30%" alt="日报正文、导出与保存">
 </p>
@@ -126,7 +126,7 @@ Android 和 Windows 在「检测更新」里从 Gitee 下载安装包，Windows 
 
 左右滑动可切换标签页。按住按钮再拖动，可看到形变和跟随手指的光效。导航旁的加号默认使用金黄色，可在「更多 → 个人设置 → 外观」选择预设颜色或输入六位十六进制色值。
 
-工作台可以同时显示当日安排、重要日期和专注趋势。在「更多 → 个人设置 → 外观」自定义底栏，常用页面可以直接放到手边。
+工作台可以同时显示当日安排、重要日期和专注趋势。在「更多 → 个人设置 → 功能管理」自定义底栏，常用页面可以直接放到手边。
 
 <p align="center">
   <img src="images/android-home.png" width="31%" alt="Android 工作台的当日安排、重要日期与专注趋势">
@@ -156,7 +156,7 @@ Android 和 Windows 在「检测更新」里从 Gitee 下载安装包，Windows 
 
 ## 反馈与使用范围
 
-本仓库用于发布客户端、展示界面和接收反馈。Android 配图来自模拟器，页面内容为示例数据。
+本仓库用于发布客户端、展示界面和接收反馈。Android 配图来自模拟器，Windows 配图来自本机客户端。页面内容为示例数据。
 
 遇到问题请在 [Issues](https://github.com/3tarl1ght/caja/issues/new) 中写明系统、Caja 版本、复现步骤和预期结果。请先隐去截图中的个人资料。不要提交账号密码、令牌或本机数据库。
 
