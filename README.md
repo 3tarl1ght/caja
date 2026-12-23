@@ -7,27 +7,34 @@
 
 ## 下载与安装
 
-Windows 和 Android 都可以免费离线使用。[查看 0.6.2 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.6.2)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.6.2/SHA256SUMS.txt)
+Windows 和 Android 都可以免费离线使用。[查看 0.7.0 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.7.0)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.7.0/SHA256SUMS.txt)
 
-| 下载 Caja 0.6.2 | 安装与升级 |
+| 下载 Caja 0.7.0 | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.6.2/Caja-0.6.2-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
-| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.6.2/Caja-0.6.2-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.6.2/Caja-0.6.2-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`。 |
+| [Windows 11 x64（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.7.0/Caja-0.7.0-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
+| [Android 12 及以上（APK）](https://github.com/3tarl1ght/caja/releases/download/v0.7.0/Caja-0.7.0-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.7.0/Caja-0.7.0-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
 
-## [0.6.2 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.6.2)
+## [0.7.0 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.7.0)
 
-（1）**状态栏显示倒计时。** 在 Android「个人设置 → 通知管理」开启专注计时或待办提醒及对应的实时计时。专注时段优先，有起止时间的待办会在开始后倒计时。支持实时动态的系统可在状态栏显示剩余时间，其他设备使用普通计时通知。
+（1）**Android 新增 16 种桌面小组件。** 长按手机桌面空白处，打开小组件列表并选择 Caja。长按已添加的组件调整大小，卡片会随可用空间重新排版。
 
-（2）**壁纸保留原色。** Android 自定义壁纸默认取消全屏遮罩，在外观里可单独调整遮罩强度。启动动画随浅色和深色主题切换。
+（2）**直接在桌面处理待办。** 点空心圆完成待办，点标题打开详情。用专注计时卡开始、暂停或继续计时。日历、重要日期、报告进度和分类分布也可单独添加。收藏和报告不展示正文。
 
-（3）**更新过程更清楚。** Android 和 Windows 将检测更新、更新日志和下载进度分成独立页面。离开页面后下载继续，校验通过后再确认安装。
+（3）**首次使用默认浅色。** 已保存的浅色、深色和跟随系统选择继续生效。桌面图标保持原有设置。
 
-（4）**离线查阅历史。** 在检测更新页可展开各版记录。客户端发现新版本后，还会读取该平台的签名更新日志。
+本次公开下载提供 Android、Windows 和 Web 预览版。手机桌面小组件随 Android 包提供，具体尺寸由桌面启动器决定。
+
+<p align="center">
+  <img src="images/android-home-light.png" width="48%" alt="Android 桌面小组件，浅色方卡">
+  <img src="images/android-home-dark.png" width="48%" alt="Android 桌面小组件，深色方卡">
+</p>
+
+Android 桌面小组件的浅色、深色方卡。使用模拟器渲染和示例数据，点图可查看大图。
 
 共享分类和新版云端日程解析依赖配套服务，本次客户端发布暂未开放这两项云端能力。手动设置重复和提醒可以离线使用。
 
