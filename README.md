@@ -7,27 +7,35 @@
 
 ## 下载与安装
 
-Windows 和 Android 都可以免费离线使用。[查看 Android 0.7.1 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.7.1)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.7.1/SHA256SUMS.txt)
+Windows 和 Android 都可以免费离线使用。[查看 0.7.2 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.7.2)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.7.2/SHA256SUMS.txt)
 
 | 下载 Caja | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（0.7.0 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.7.1/Caja-0.7.0-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
-| [Android 12 及以上（0.7.1 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.7.1/Caja-0.7.1-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（0.7.0 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.7.1/Caja-0.7.0-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`。 |
+| [Windows 11 x64（0.7.2 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.7.2/Caja-0.7.2-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
+| [Android 12 及以上（0.7.2 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.7.2/Caja-0.7.2-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（0.7.2 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.7.2/Caja-0.7.2-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
 
-## [Android 0.7.1 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.7.1)
+## [Caja 0.7.2 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.7.2)
 
-（1）**卡片、按钮和桌面小组件可以分开调。** 打开「个人设置」中的「外观」，调整卡片的通透度和模糊程度，或单独设置桌面小组件的底色和高光。
+（1）**统一壁纸上的文字颜色。** 设置照片后，Caja 根据整张图片的明暗选择文字颜色。工作台、待办、日历、报告和设置保持正文颜色一致。Android 的「边缘暗化」默认关闭，可在「个人设置」的「外观」中开启。
 
-（2）**液态玻璃卡片默认更通透。** 工作台和待办列表下方能看到更多壁纸细节。照片明暗反差大时，可以打开「增强文字对比度」。
+（2）**打开专注计划就能开始。** 可以先选时长直接计时。手机上点「加入待办」，进入全屏页面搜索、多选，确认后按选择顺序加入。Windows 可在同一窗口安排任务和时间。
 
-（3）**更容易看清当前分类。** 待办里的未选分类增加边界，选中项保留勾选标记。报告正文输入区也能透出壁纸。
+（3）**改善玻璃控件的显示。** 修复 Android 待办分类边缘的灰条、长列表文字透过底栏、输入日报时壁纸跳动等问题。桌面小组件可单独设置高光、光泽、边缘厚度与色散。
 
-本次更新仅适用于 Android。Windows 和 Web 本机预览版仍为 0.7.0，文件与上次发布一致。
+（4）**更新 Windows 与 Web 本机预览版。** Windows 侧栏、卡片、工具栏和菜单统一使用外观设置中的材质，修复多层菜单的点击问题。Web 同步调整了壁纸、底栏、日期选择与专注操作。
+
+<p align="center">
+  <img src="images/android-focus-start.png" width="31%" alt="选择时长后直接开始专注">
+  <img src="images/android-focus-choose.png" width="31%" alt="查找并多选待办">
+  <img src="images/android-focus-timer.png" width="31%" alt="开始计时后查看当前待办与剩余时间">
+</p>
+
+选好 25 分钟就能直接开始。也可以像图中这样加入两项待办，Caja 自动分成 13 分钟和 12 分钟两段。截图来自运行正式版的 Android 模拟器，使用示例数据。
 
 <p align="center">
   <img src="images/android-home-light.png" width="48%" alt="Android 桌面小组件，浅色方卡">
