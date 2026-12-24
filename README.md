@@ -7,17 +7,27 @@
 
 ## 下载与安装
 
-Windows 和 Android 都可以免费离线使用。[查看 0.8.2 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.2)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.2/SHA256SUMS.txt)
+Windows 和 Android 都可以免费离线使用。[查看 0.8.3 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.3)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.3/SHA256SUMS.txt)
 
 | 下载 Caja | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（0.8.0 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.2/Caja-0.8.0-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
-| [Android 12 及以上（0.8.2 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.2/Caja-0.8.2-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（0.8.2 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.2/Caja-0.8.2-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`。 |
+| [Windows 11 x64（0.8.0 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.3/Caja-0.8.0-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
+| [Android 12 及以上（0.8.3 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.3/Caja-0.8.3-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（0.8.3 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.3/Caja-0.8.3-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
+
+## [Caja 0.8.3 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.3)
+
+（1）PLUS 与 PRO 会员卡加入品牌图形、权益说明和有效期，账号安全区分修改密码与注销账号。
+
+（2）功能页右上角可直接打开当前页面设置，设置开关集中到独立卡片，功能管理仍可统一调整。
+
+（3）版本更新在当前设置页展开进度和动效。AI 入口增加录入和汇总示例，安卓登录页重新整理协议与找回入口。
+
+（4）Windows 安装包继续沿用已验证的 0.8.0 ZIP，Android 和 Web 预览包更新到 0.8.3。
 
 ## [Caja 0.8.2 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.2)
 
