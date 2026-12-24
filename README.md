@@ -7,19 +7,19 @@
 
 ## 下载与安装
 
-Caja 客户端需要注册并登录账号。[查看 0.8.5 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.5)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.5/SHA256SUMS.txt)
+Caja 客户端需要注册并登录账号。[查看 0.8.6 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.6)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.6/SHA256SUMS.txt)
 
 | 下载 Caja | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（0.8.5 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.5/Caja-0.8.5-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
-| [Android 12 及以上（0.8.5 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.5/Caja-0.8.5-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（0.8.5 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.5/Caja-0.8.5-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
+| [Windows 11 x64（0.8.6 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.6/Caja-0.8.6-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
+| [Android 12 及以上（0.8.6 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.6/Caja-0.8.6-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（0.8.6 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.6/Caja-0.8.6-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
 
-## [Caja 0.8.5 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.5)
+## [Caja 0.8.6 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.6)
 
 （1）新账号注册后赠送 7 天 PRO 体验。我的会员页面分别展示 PLUS 与 PRO 权益，使用统一口令兑换，服务器判断口令对应的会员类型。
 
