@@ -7,17 +7,27 @@
 
 ## 下载与安装
 
-Windows 和 Android 都可以免费离线使用。[查看 0.7.2 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.7.2)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.7.2/SHA256SUMS.txt)
+Windows 和 Android 都可以免费离线使用。[查看 0.8.1 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.1)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.1/SHA256SUMS.txt)
 
 | 下载 Caja | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（0.7.2 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.7.2/Caja-0.7.2-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
-| [Android 12 及以上（0.7.2 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.7.2/Caja-0.7.2-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（0.7.2 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.7.2/Caja-0.7.2-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`。 |
+| [Windows 11 x64（0.8.0 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.1/Caja-0.8.0-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。 |
+| [Android 12 及以上（0.8.1 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.1/Caja-0.8.1-android.apk) | 直接安装或覆盖升级。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（0.8.1 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.1/Caja-0.8.1-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
+
+## [Caja 0.8.1 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.1)
+
+（1）账号卡片显示 PLUS 与 PRO 会员状态，普通云服务和 AI 会员关系更清晰。
+
+（2）日历计划支持月历样式，重要日期可直接创建，农历显示可以按需开关。
+
+（3）Android 更多页重新分组，Windows 和 Web 日历工具区支持农历切换。
+
+（4）Web 预览包已更新到 0.8.1。Windows 安装包沿用已验证的 0.8.0 包，检测更新仍按平台清单分别校验。
 
 ## [Caja 0.7.2 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.7.2)
 
