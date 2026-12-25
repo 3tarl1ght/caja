@@ -7,17 +7,27 @@
 
 ## 下载与安装
 
-Caja 客户端需要注册并登录账号。[查看 0.8.8 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.8)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.8/SHA256SUMS.txt)
+Caja 客户端需要注册并登录账号。[查看 0.8.9 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.9)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.9/SHA256SUMS.txt)
 
 | 下载 Caja | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.8/Caja-0.8.7-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
-| [Android 12 及以上（0.8.8 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.8/Caja-0.8.8-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.8/Caja-0.8.7-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
+| [Windows 11 x64（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.9/Caja-0.8.7-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
+| [Android 12 及以上（0.8.9 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.9/Caja-0.8.9-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.9/Caja-0.8.7-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
+
+## [Caja 0.8.9 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.9)
+
+（1）修复液态玻璃参数页未选中预设时分段按钮发白不透明的问题，并恢复顶部分段文字在明暗反差较大壁纸上的对比度。
+
+（2）材质参数调节滚动区新增上下边缘渐进模糊与羽化渐变，消除内容滚出边界时的生硬截断。
+
+（3）移除壁纸顶部左右灰白色块，按窗口可见顶部壁纸独立匹配系统状态栏图标与页面顶栏前景，解决深色顶壁纸下标题与图标对比度不足的问题。
+
+（4）本次仅发布 Android 0.8.9。Windows 安装包与 Web 本机预览版暂不提供新版本，沿用已验证的 0.8.7 安装包，更新清单按平台分别校验。
 
 ## [Caja 0.8.8 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.8)
 
