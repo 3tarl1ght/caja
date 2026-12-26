@@ -7,17 +7,31 @@
 
 ## 下载与安装
 
-Caja 客户端需要注册并登录账号。[查看 0.8.9 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.9)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.9/SHA256SUMS.txt)
+Caja 客户端需要注册并登录账号。[查看 0.8.10 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.10)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.10/SHA256SUMS.txt)
 
 | 下载 Caja | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.9/Caja-0.8.7-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
-| [Android 12 及以上（0.8.9 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.9/Caja-0.8.9-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.9/Caja-0.8.7-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
+| [Windows 11 x64（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.10/Caja-0.8.7-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
+| [Android 12 及以上（0.8.10 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.10/Caja-0.8.10-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.10/Caja-0.8.7-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
+
+## [Caja 0.8.10 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.10)
+
+（1）全面统一表单与二级页面布局，新建待办支持无框分割线输入、指定日期选择与四象限归属合并，提醒移至四象限下方，工作台添加组件改为上拉抽屉。
+
+（2）新增独立底栏液态玻璃调节页（卡片、底栏、按钮与桌面组件四段分离），壁纸模式下底栏恢复清透折射质感。
+
+（3）统一壁纸卡片通透度与全页浅深色文字极性，完善通知管理权限卡、习惯周历高光、分类管理共享入口与 AI 任务顶栏菜单。
+
+（4）打磨简约模式细节，保留实体细描边悬浮岛底栏、正圆收藏按钮与带边框顶栏按钮，全面去除液态玻璃残留。
+
+（5）对齐自定义导航栏入口顺序与折叠展开数量配置，补齐个人设置独立备份与恢复入口及多版本折叠更新日志。
+
+（6）本次仅发布 Android 0.8.10。Windows 安装包与 Web 本机预览版暂不提供新版本，沿用已验证的 0.8.7 安装包，更新清单按平台分别校验。
 
 ## [Caja 0.8.9 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.9)
 
