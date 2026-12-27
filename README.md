@@ -7,19 +7,27 @@
 
 ## 下载与安装
 
-Caja 客户端需要注册并登录账号。[查看 0.8.12 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.12)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.12/SHA256SUMS.txt)
+Caja 客户端需要注册并登录账号。[查看 0.8.13 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.13)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.13/SHA256SUMS.txt)
 
 | 下载 Caja | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.12/Caja-0.8.7-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
-| [Android 12 及以上（0.8.12 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.12/Caja-0.8.12-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.12/Caja-0.8.7-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
+| [Windows 11 x64（0.8.13 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.13/Caja-0.8.13-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
+| [Android 12 及以上（0.8.13 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.13/Caja-0.8.13-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.13/Caja-0.8.7-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
 
-## [Caja 0.8.12 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.12)
+## [Caja 0.8.13 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.13)
+
+（1）Android 待办四象限上下等高，按屏幕空间预览更多待办，可点标题查看全部。
+
+（2）编辑待办、报告记录、日历计划和专注计划区分悬浮导航与正文操作。输入框和卡内按钮使用哑光底，修复周报标题被工具栏遮挡的问题。
+
+（3）Windows 0.8.13 是兼容更新，桌面功能沿用 0.8.7。更新启动器和安装助手的版本信息，保留在线更新能力。Web 本机预览版沿用 0.8.7。
+
+## Caja 0.8.12 更新
 
 （1）待办列表按「已逾期、今天、明天、以后、未安排日期」分组，小标题统一放入卡片内，逾期事项以橙黄色标注，分类显示彩色圆点与层级路径。
 
@@ -29,7 +37,7 @@ Web 预览版在本机运行，资料按浏览器和站点分别保存。清除�
 
 （4）本次仅发布 Android 0.8.12。Windows 安装包与 Web 本机预览版暂不提供新版本，沿用已验证的 0.8.7 安装包，更新清单按平台分别校验。
 
-## [Caja 0.8.11 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.11)
+## Caja 0.8.11 更新
 
 （1）全面升级每日日记，新增「记录 / 洞察」双视角、此刻心情光球速记、本周 7 日情绪脉搏（含当日多情绪叠圆）、按月分组时间轴卡片及矢量天气、定位与标签。
 
@@ -43,7 +51,7 @@ Web 预览版在本机运行，资料按浏览器和站点分别保存。清除�
 
 （6）本次仅发布 Android 0.8.11。Windows 安装包与 Web 本机预览版暂不提供新版本，沿用已验证的 0.8.7 安装包，更新清单按平台分别校验。
 
-## [Caja 0.8.10 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.10)
+## Caja 0.8.10 更新
 
 （1）全面统一表单与二级页面布局，新建待办支持无框分割线输入、指定日期选择与四象限归属合并，提醒移至四象限下方，工作台添加组件改为上拉抽屉。
 
@@ -57,7 +65,7 @@ Web 预览版在本机运行，资料按浏览器和站点分别保存。清除�
 
 （6）本次仅发布 Android 0.8.10。Windows 安装包与 Web 本机预览版暂不提供新版本，沿用已验证的 0.8.7 安装包，更新清单按平台分别校验。
 
-## [Caja 0.8.9 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.9)
+## Caja 0.8.9 更新
 
 （1）修复液态玻璃参数页未选中预设时分段按钮发白不透明的问题，并恢复顶部分段文字在明暗反差较大壁纸上的对比度。
 
@@ -67,7 +75,7 @@ Web 预览版在本机运行，资料按浏览器和站点分别保存。清除�
 
 （4）本次仅发布 Android 0.8.9。Windows 安装包与 Web 本机预览版暂不提供新版本，沿用已验证的 0.8.7 安装包，更新清单按平台分别校验。
 
-## [Caja 0.8.8 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.8)
+## Caja 0.8.8 更新
 
 （1）Android 全页面顶部滚动改用连续渐进式模糊，长页面底部内容自然延续至悬浮底栏下方。移除左上角标题玻璃边框并修复工作台双行标题裁切。
 
@@ -75,7 +83,7 @@ Web 预览版在本机运行，资料按浏览器和站点分别保存。清除�
 
 （3）本次仅发布 Android 0.8.8。Windows 安装包与 Web 本机预览版暂不提供新版本，沿用已验证的 0.8.7 安装包，更新清单按平台分别校验。
 
-## [Caja 0.8.7 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.7)
+## Caja 0.8.7 更新
 
 （1）新账号注册后赠送 7 天 PRO 体验。我的会员页面分别展示 PLUS 与 PRO 权益，使用统一口令兑换，服务器判断口令对应的会员类型。
 
@@ -87,7 +95,7 @@ Web 预览版在本机运行，资料按浏览器和站点分别保存。清除�
 
 （5）云端 AI 仅在有效 PRO 会员期间可启用，普通账号无法绕过会员等级。
 
-## [Caja 0.8.2 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.2)
+## Caja 0.8.2 更新
 
 （1）启动后自动检查更新，发现新版时显示版本提示，下载与安装仍需用户明确确认。
 
@@ -95,7 +103,7 @@ Web 预览版在本机运行，资料按浏览器和站点分别保存。清除�
 
 （3）账号卡片、日历计划、农历开关和重要日期入口继续沿用 0.8.1 的完整改动。
 
-## [Caja 0.8.1 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.1)
+## Caja 0.8.1 更新
 
 （1）账号卡片显示 PLUS 与 PRO 会员状态，普通云服务和 AI 会员关系更清晰。
 
@@ -105,7 +113,7 @@ Web 预览版在本机运行，资料按浏览器和站点分别保存。清除�
 
 （4）Web 预览包已更新到 0.8.1。Windows 安装包沿用已验证的 0.8.0 包，检测更新仍按平台清单分别校验。
 
-## [Caja 0.7.2 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.7.2)
+## Caja 0.7.2 更新
 
 （1）**统一壁纸上的文字颜色。** 设置照片后，Caja 根据整张图片的明暗选择文字颜色。工作台、待办、日历、报告和设置保持正文颜色一致。Android 的「边缘暗化」默认关闭，可在「个人设置」的「外观」中开启。
 
