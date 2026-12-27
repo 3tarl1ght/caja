@@ -7,17 +7,31 @@
 
 ## 下载与安装
 
-Caja 客户端需要注册并登录账号。[查看 0.8.10 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.10)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.10/SHA256SUMS.txt)
+Caja 客户端需要注册并登录账号。[查看 0.8.11 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.11)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.11/SHA256SUMS.txt)
 
 | 下载 Caja | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.10/Caja-0.8.7-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
-| [Android 12 及以上（0.8.10 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.10/Caja-0.8.10-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.10/Caja-0.8.7-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
+| [Windows 11 x64（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.11/Caja-0.8.7-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
+| [Android 12 及以上（0.8.11 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.11/Caja-0.8.11-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.11/Caja-0.8.7-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
+
+## [Caja 0.8.11 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.11)
+
+（1）全面升级每日日记，新增「记录 / 洞察」双视角、此刻心情光球速记、本周 7 日情绪脉搏（含当日多情绪叠圆）、按月分组时间轴卡片及矢量天气、定位与标签。
+
+（2）新增周、月、年情绪洞察（Catmull-Rom 平滑情绪曲线、周心情色块、心情月历、12×31 年度心情像素墙与可能相关因子），支持 95% 上拉抽屉式写日记与自定义心情管理。
+
+（3）新增工作台全尺寸「心情日记」组件与系统桌面小组件，升级手账及情绪洞察多层透明矢量空态插画。
+
+（4）待办页面新增按分类分组的双列瀑布流卡片形态，支持与四象限互斥二选一、顶栏一键切换及卡片底快速新建该分类待办。
+
+（5）优化新建待办抽屉右下角缩放动效与上下渐进模糊，精简更多页账号卡右侧箭头，并按竖屏、方屏、横屏精简内置壁纸库。
+
+（6）本次仅发布 Android 0.8.11。Windows 安装包与 Web 本机预览版暂不提供新版本，沿用已验证的 0.8.7 安装包，更新清单按平台分别校验。
 
 ## [Caja 0.8.10 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.10)
 
