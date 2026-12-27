@@ -7,19 +7,27 @@
 
 ## 下载与安装
 
-Caja 客户端需要注册并登录账号。[查看 0.8.13 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.13)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.13/SHA256SUMS.txt)
+Caja 客户端需要注册并登录账号。[查看 0.8.14 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.14)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.14/SHA256SUMS.txt)
 
 | 下载 Caja | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（0.8.13 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.13/Caja-0.8.13-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
-| [Android 12 及以上（0.8.13 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.13/Caja-0.8.13-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.13/Caja-0.8.7-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
+| [Windows 11 x64（0.8.14 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.14/Caja-0.8.14-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
+| [Android 12 及以上（0.8.14 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.14/Caja-0.8.14-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（0.8.7 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.14/Caja-0.8.7-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
 
-## [Caja 0.8.13 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.13)
+## [Caja 0.8.14 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.14)
+
+（1）Android 深色主题搭配浅色壁纸时，底栏、空心星标和悬浮按钮更容易辨认。简约风格的顶栏和底栏不再透出滚动中的文字。原有玻璃参数保持不变。
+
+（2）报告、AI、账号、共享分类和打卡表单改用高对比底色。卡内输入框、壁纸缩略图和日期选项不再叠加玻璃。新建待办和分类时的输入提示更清晰，壁纸上的逾期日期也更容易看清。
+
+（3）Windows 0.8.14 是兼容更新，桌面功能沿用 0.8.7。同步应用、启动器和安装助手版本，保留在线更新能力。Web 本机预览版沿用 0.8.7。
+
+## Caja 0.8.13 更新
 
 （1）Android 待办四象限上下等高，按屏幕空间预览更多待办，可点标题查看全部。
 
