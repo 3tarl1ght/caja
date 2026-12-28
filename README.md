@@ -7,19 +7,29 @@
 
 ## 下载与安装
 
-Caja 客户端需要注册并登录账号。[查看 0.8.16 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.16)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.16/SHA256SUMS.txt)
+Caja 客户端需要注册并登录账号。[查看 0.8.17 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.17)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.17/SHA256SUMS.txt)
 
 | 下载 Caja | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（0.8.16 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.16/Caja-0.8.16-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
-| [Android 12 及以上（0.8.16 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.16/Caja-0.8.16-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（0.8.16 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.16/Caja-0.8.16-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
+| [Windows 11 x64（0.8.17 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.17/Caja-0.8.17-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
+| [Android 12 及以上（0.8.17 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.17/Caja-0.8.17-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（0.8.16 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.17/Caja-0.8.16-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
 
-## [Caja 0.8.16 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.16)
+## [Caja 0.8.17 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.17)
+
+（1）Android 重构 AI 核对结果页，采用卡片式逐项勾选、顶部轻量摘要与固定底部确认栏，单条补选提醒、分类、重复与重要标记操作更直接。
+
+（2）Android 新增 AI 全链路低门槛引导。未开通云端 AI 时可在录入、分类与报告入口就地查看条款并一键开启。提交进队列后返回直达原业务页，首次提供左上角返回指引、结果入口飞入动效与后台完成浮层通知。
+
+（3）Android 待办、日历、分类与报告的 AI 菜单统一内置「AI 任务」队列入口及状态提示。统一菜单、气泡与弹窗背景模糊至 6dp，首页「发现新版本」弹窗限制最大高度并支持中间日志容器上下滚动。个人设置新增「测试功能」，便于重置一次性指引及预览动效。
+
+（4）Windows 0.8.17 是兼容更新，桌面功能沿用 0.8.16。同步应用、启动器和安装助手版本，保留在线更新能力。Web 本机预览版沿用 0.8.16。
+
+## Caja 0.8.16 更新
 
 （1）待办支持日期段。比如 1 月 1 日到 15 日交报告，选好首尾两天，期间每天都能看到这件事。完成时勾一次就行。提醒可选，开启后每天按指定时间提醒，完成或过了截止日就停止。
 
