@@ -7,19 +7,29 @@
 
 ## 下载与安装
 
-Caja 客户端需要注册并登录账号。[查看 0.8.19 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.19)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.19/SHA256SUMS.txt)
+Caja 客户端需要注册并登录账号。[查看 0.8.20 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.20)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.20/SHA256SUMS.txt)
 
 | 下载 Caja | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（0.8.19 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.19/Caja-0.8.19-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
-| [Android 12 及以上（0.8.19 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.19/Caja-0.8.19-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（0.8.19 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.19/Caja-0.8.19-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
+| [Windows 11 x64（0.8.20 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.20/Caja-0.8.20-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
+| [Android 12 及以上（0.8.20 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.20/Caja-0.8.20-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（0.8.19 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.20/Caja-0.8.19-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
 
-## [Caja 0.8.19 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.19)
+## [Caja 0.8.20 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.20)
+
+（1）修复 Android 直装版打开应用或从后台返回时漏检更新的问题。在登录页和各主页面都能收到提示。正在输入或编辑时，等操作结束再提示。网络短暂中断后会自动重试。
+
+（2）找到新版就能选择下载，无需等更新说明加载完。「立即下载」不会再误触发暂缓。「稍后提醒」只对同一版本生效 24 小时，期间仍可在「版本更新」页手动检查和下载。
+
+（3）Windows 同步应用、启动器及安装助手版本，功能沿用 0.8.19。Web 本机预览版沿用 0.8.19。
+
+如果旧版 Android 没有弹出提示，可直接下载上方 APK 覆盖安装，无需卸载。
+
+## Caja 0.8.19 更新
 
 （1）待办分类的加号跟随当前层级滚动。分类较多时向左滑到最右端即可添加，分类放得下时加号紧跟最后一项。支持新建同级或子分类。
 
