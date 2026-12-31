@@ -7,19 +7,33 @@
 
 ## 下载与安装
 
-Caja 客户端需要注册并登录账号。[查看 0.8.17 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.17)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.17/SHA256SUMS.txt)
+Caja 客户端需要注册并登录账号。[查看 0.8.18 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.18)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.18/SHA256SUMS.txt)
 
 | 下载 Caja | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（0.8.17 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.17/Caja-0.8.17-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
-| [Android 12 及以上（0.8.17 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.17/Caja-0.8.17-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（0.8.16 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.17/Caja-0.8.16-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
+| [Windows 11 x64（0.8.18 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.18/Caja-0.8.18-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
+| [Android 12 及以上（0.8.18 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.18/Caja-0.8.18-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（0.8.18 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.18/Caja-0.8.18-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
 
-## [Caja 0.8.17 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.17)
+## [Caja 0.8.18 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.18)
+
+（1）新建待办默认无日期。先选分类，再按需设置单日、日期段或提醒。日历新建沿用所选日期，编辑保留原有安排。
+
+（2）在待办页右上角设置默认分类或打开分类管理。分类旁的加号可以新建同级或子分类，添加后直接选中。已有待办不会被重新分类。
+
+（3）过期且未完成的单日待办默认顺延到今天显示，保留原截止日和提醒，不增加副本。可在待办页设置中关闭。旧版 Web 未记录开关时会采用新默认值。
+
+（4）修复 Android 密码本调用系统认证时可能退出的问题。点击验证后才请求指纹、面容或锁屏密码，取消或失败后可重试。修复 Windows 已有密码本无法用主密码解锁的问题。
+
+（5）Windows 和 Web 更新 AI 录入、分类和报告入口。云端 AI 接收任务后可返回原页面，收到提示后逐项核对结果。使用自定义服务时请留在当前页面。
+
+（6）私人待办不进入 AI 分类。手动填写时开启「私人待办」，当前草稿保留在手动表单内。
+
+## Caja 0.8.17 更新
 
 （1）Android 重构 AI 核对结果页，采用卡片式逐项勾选、顶部轻量摘要与固定底部确认栏，单条补选提醒、分类、重复与重要标记操作更直接。
 
