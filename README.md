@@ -7,19 +7,31 @@
 
 ## 下载与安装
 
-Caja 客户端需要注册并登录账号。[查看 0.8.21 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.21)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.21/SHA256SUMS.txt)
+Caja 客户端需要注册并登录账号。[查看 0.8.22 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.22)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.22/SHA256SUMS.txt)
 
 | 下载 Caja | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（0.8.21 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.21/Caja-0.8.21-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
-| [Android 12 及以上（0.8.21 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.21/Caja-0.8.21-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（0.8.21 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.21/Caja-0.8.21-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
+| [Windows 11 x64（0.8.22 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.22/Caja-0.8.22-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
+| [Android 12 及以上（0.8.22 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.22/Caja-0.8.22-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（0.8.22 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.22/Caja-0.8.22-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
 
-## [Caja 0.8.21 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.21)
+## [Caja 0.8.22 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.22)
+
+（1）密码本支持批量导入浏览器 CSV 和 Caja 明文 JSON。先在本机核对，再勾选要保存的记录。重复项和冲突项不会覆盖原密码。
+
+（2）密码记录可添加标签，按最多三级分类整理。支持新建同级分类和子分类，也可以用标签或分类查找账号。
+
+（3）粘贴一段文字，可以整理出一条或多条记录。Android、Windows 和 Web 本机预览版均支持离线规则识别。Android 设备已有可用的 Gemini Nano 时，还可以选择本机模型。
+
+（4）联网整理默认关闭。每次勾选并确认后，才会把这次输入的完整原文发送给你配置的 HTTPS 模型服务。原文可能包含明文密码，服务商可能留存。不会自动上传密码本。
+
+（5）可勾选多条记录，导出为明文 JSON。**拿到文件的人都能查看密码。** 日常备份建议使用密码本的加密导出。
+
+## Caja 0.8.21 更新
 
 （1）Android 完成待办时，先勾选，再逐行划掉标题。任务离开当前列表时会淡出收拢。连续勾选多条也能看到每条的完成反馈。
 
@@ -253,6 +265,8 @@ Android 和 Windows 在「检测更新」里从 Gitee 下载安装包，Windows 
 
 （4）云端 AI 由 Caja 服务器将请求转给模型服务。主动提交给 AI 的内容不在下方云同步的端到端加密范围内。
 
+（5）密码本的文件导入和本机识别都在设备上完成。联网整理须逐次勾选并确认，当前输入的完整原文会直接发给自定义模型服务，包括其中的明文密码。服务商可能留存原文。常规 AI 请求不会读取已保存的密码。
+
 </details>
 
 ## 多设备同步
@@ -265,7 +279,7 @@ Android 和 Windows 在「检测更新」里从 Gitee 下载安装包，Windows 
 | --- | --- |
 | Windows 与 Android 互通 | 待办及完成状态、分类、日历排期、重要日期、日报正文、周报、月报、季度总结、年终总结及来源快照、文本收藏 |
 | 同平台设备之间 | Windows 的专注计划、工作记录和日报归档版本。Android 的专注统计 |
-| 留在本机 | 临时中转、外观设置、自定义 API 密钥、待复核 AI 任务的本机记录 |
+| 留在本机 | 密码本、日记、临时中转、外观设置、自定义 API 密钥、待复核 AI 任务的本机记录 |
 
 **首次同步前，请先将所有设备更新到 0.6.0 或更高版本。** 首次设置默认选中端到端加密，保存恢复密钥并确认后生效。新设备使用恢复密钥解锁。选择稍后设置会暂停同步。换设备前建议点「立即同步」并核对状态。
 
