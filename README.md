@@ -7,19 +7,31 @@
 
 ## 下载与安装
 
-Caja 客户端需要注册并登录账号。[查看 0.8.23 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.23)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.23/SHA256SUMS.txt)
+Caja 客户端需要注册并登录账号。[查看 0.8.24 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.24)　[下载校验清单](https://github.com/3tarl1ght/caja/releases/download/v0.8.24/SHA256SUMS.txt)
 
 | 下载 Caja | 安装与升级 |
 | --- | --- |
-| [Windows 11 x64（0.8.23 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.23/Caja-0.8.23-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
-| [Android 12 及以上（0.8.23 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.23/Caja-0.8.23-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
-| [Web 本机预览版（0.8.23 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.23/Caja-0.8.23-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
+| [Windows 11 x64（0.8.24 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.24/Caja-0.8.24-windows-x64.zip) | 备份资料，从托盘退出旧版。完整解压到新文件夹，运行 `Caja Desktop.exe`。首次使用请注册并登录。 |
+| [Android 12 及以上（0.8.24 APK）](https://github.com/3tarl1ght/caja/releases/download/v0.8.24/Caja-0.8.24-android.apk) | 直接安装或覆盖升级。首次使用请注册并登录。卸载或清除应用数据会删除本机资料。 |
+| [Web 本机预览版（0.8.23 ZIP）](https://github.com/3tarl1ght/caja/releases/download/v0.8.24/Caja-0.8.23-web-preview.zip) | 安装 Node.js 22.13 或更新版本。解压后运行 `node server.mjs --open`，Windows 也可双击 `start.cmd`，随后注册并登录。 |
 
 **升级前先备份。** Android 直接覆盖安装。Windows 请先从托盘完全退出，再将完整 ZIP 解压到新文件夹。使用重复和提醒前，请将同一账号的设备都升级到 0.6.0 或更高版本，避免旧版编辑并同步时清除新规则。0.5.5 和 0.5.6 用户请手动下载安装一次。
 
 Web 预览版在本机运行，资料按浏览器和站点分别保存。清除站点数据前请先导出备份。关闭网页后无法保证即时提醒。
 
-## [Caja 0.8.23 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.23)
+## [Caja 0.8.24 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.24)
+
+（1）Android 密码本在「批量导入 → 从文字整理 → 本机模型」中自动识别芯片。已安装的 **Qwen3-0.6B 通用版**可以直接复用，先尝试 GPU，不可用时切到 CPU。无需 Gemini Nano。
+
+（2）以下 64 位 ARM 设备可选「NPU 优先」。骁龙 SM8550、SM8650、SM8750、SM8850 和天玑 MT6989、MT6991 使用对应的 **Gemma 3 1B** 专包。联发科 MT6993 继续使用 Qwen3-0.6B 专包。实际运行取决于设备驱动，尚待真机验证。
+
+（3）安装 Gemma 时，先点「前往模型页」，在 Hugging Face 登录并确认许可，下载页面指定的文件。回到密码本重新解锁，点「从本地文件安装」。请先装模型再输入资料，离开密码本会清空未整理的原文。
+
+（4）建议同时安装约 344 MB 的通用版。NPU 不可用时会依次尝试 GPU 和 CPU。Gemma 每次最多处理 160 个字符，超过后自动交给已安装的通用版，最多 900 个字符。没有通用版时请分段输入。不会自动下载模型或改用联网服务。请逐项核对后再勾选保存。
+
+（5）Windows 0.8.24 同步应用、启动器和安装助手版本，功能沿用 0.8.23。Web 本机预览版沿用 0.8.23，可在本次发行页下载。
+
+## Caja 0.8.23 更新
 
 （1）工作台新增 **4×4 月历**，原有周历可以继续使用。点选日期就能查看当天安排。Android 和 Windows 桌面也能添加月历。
 
@@ -31,7 +43,7 @@ Web 预览版在本机运行，资料按浏览器和站点分别保存。清除�
 
 （5）联发科 MT6993 的 64 位设备可选约 1.2 GB 的 NPU 版，需兼容的系统驱动，实际表现待真机验证。也可以使用 CPU 通用版或本机规则。本机整理失败不会自动切到联网模型。请逐项核对账号和密码，再勾选保存。
 
-## [Caja 0.8.22 更新](https://github.com/3tarl1ght/caja/releases/tag/v0.8.22)
+## Caja 0.8.22 更新
 
 （1）密码本支持批量导入浏览器 CSV 和 Caja 明文 JSON。先在本机核对，再勾选要保存的记录。重复项和冲突项不会覆盖原密码。
 
